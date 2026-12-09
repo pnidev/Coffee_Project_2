@@ -1,0 +1,193 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { Banknote, Check, Landmark } from 'lucide-react';
+import { DashboardMica, PackageCode, PaymentMethod, Receipt } from '@/types/database';
+import { generateUuid, SERVICE_PACKAGES } from '@/lib/mock/store';
+import { PAYMENT_METHOD_LABELS } from '@/lib/schemas';
+import { formatVND } from '@/lib/money';
+import { useStartSessionMutation } from '@/features/micas/hooks';
+import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import { useToast } from '@/components/ui/ToastProvider';
+import { cn } from '@/lib/utils';
+
+interface StartSessionDialogProps {
+  mica: DashboardMica | null;
+  onClose: () => void;
+  onSuccess: (receipt: Receipt) => void;
+}
+
+export function StartSessionDialog({
+  mica,
+  onClose,
+  onSuccess,
+}: StartSessionDialogProps) {
+  const [packageCode, setPackageCode] = useState<PackageCode>('2h');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
+  const [idempotencyKey, setIdempotencyKey] = useState<string>('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const startMutation = useStartSessionMutation();
+  const { showToast } = useToast();
+
+  useEffect(() => {
+    if (mica) {
+      setPackageCode('2h');
+      setPaymentMethod('cash');
+      setIdempotencyKey(generateUuid());
+      setErrorMsg(null);
+    }
+  }, [mica]);
+
+  if (!mica) return null;
+
+  const selectedPkg = SERVICE_PACKAGES[packageCode];
+
+  const handleConfirm = async () => {
+    setErrorMsg(null);
+    try {
+      const result = await startMutation.mutateAsync({
+        mica_id: mica.mica_id,
+        package_code: packageCode,
+        payment_method: paymentMethod,
+        idempotency_key: idempotencyKey || generateUuid(),
+      });
+      showToast({
+        kind: 'success',
+        title: `Đã bắt đầu phiên cho Mica ${mica.mica_code}`,
+        description: `${selectedPkg.name} · ${formatVND(selectedPkg.price_vnd)} (${PAYMENT_METHOD_LABELS[paymentMethod]})`,
+      });
+      onClose();
+      onSuccess(result.receipt);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Không thể bắt đầu phiên. Vui lòng thử lại.'
+      );
+    }
+  };
+
+  return (
+    <Modal
+      open={Boolean(mica)}
+      onClose={onClose}
+      title={`Bắt đầu phiên · Mica ${mica.mica_code}`}
+      preventBackdropClose={startMutation.isPending}
+      footer={
+        <>
+          <Button
+            variant="secondary"
+            onClick={onClose}
+            disabled={startMutation.isPending}
+            className="w-full sm:w-auto"
+          >
+            Hủy thao tác
+          </Button>
+          <Button
+            variant="primary"
+            onClick={handleConfirm}
+            loading={startMutation.isPending}
+            className="w-full sm:w-auto"
+          >
+            Xác nhận đã thanh toán và bắt đầu phiên
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-5">
+        {/* Step 1: Select package */}
+        <div>
+          <label className="block text-sm font-medium text-[#252B28] mb-2">
+            Chọn gói dịch vụ
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            {(['2h', '4h'] as PackageCode[]).map((code) => {
+              const pkg = SERVICE_PACKAGES[code];
+              const selected = packageCode === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setPackageCode(code)}
+                  className={cn(
+                    'rounded-xl border p-4 text-left transition-colors cursor-pointer',
+                    selected
+                      ? 'border-[#315C48] bg-[#E9F0EA]/60'
+                      : 'border-[#E6E9E6] bg-white hover:border-[#C2CEC5]'
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-[#252B28]">
+                      {pkg.name}
+                    </span>
+                    {selected && (
+                      <span className="h-5 w-5 rounded-full bg-[#315C48] text-white inline-flex items-center justify-center shrink-0">
+                        <Check className="h-3 w-3" />
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-2 text-xl font-bold text-[#315C48] tabular-nums">
+                    {formatVND(pkg.price_vnd)}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Step 2: Payment method */}
+        <div>
+          <label className="block text-sm font-medium text-[#252B28] mb-2">
+            Phương thức thanh toán
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            {(
+              [
+                { value: 'cash', label: 'Tiền mặt', icon: Banknote },
+                { value: 'transfer', label: 'Chuyển khoản', icon: Landmark },
+              ] as const
+            ).map(({ value, label, icon: Icon }) => {
+              const selected = paymentMethod === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setPaymentMethod(value)}
+                  className={cn(
+                    'flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition-colors cursor-pointer',
+                    selected
+                      ? 'border-[#315C48] bg-[#E9F0EA]/60 text-[#254737] font-semibold'
+                      : 'border-[#E6E9E6] bg-white text-[#4A534E] hover:border-[#C2CEC5]'
+                  )}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Clean Summary */}
+        <div className="rounded-xl bg-[#F7F7F4] px-4 py-3.5 flex items-center justify-between gap-4">
+          <div className="text-sm text-[#4F5853]">
+            Mica <strong className="text-[#252B28]">{mica.mica_code}</strong> ·{' '}
+            {selectedPkg.name} · {PAYMENT_METHOD_LABELS[paymentMethod]}
+          </div>
+          <span className="text-lg font-bold text-[#315C48] tabular-nums shrink-0">
+            {formatVND(selectedPkg.price_vnd)}
+          </span>
+        </div>
+
+        {errorMsg && (
+          <div
+            role="alert"
+            className="rounded-xl bg-[#FDECEC] border border-[#F5C2C2] px-4 py-3 text-sm text-[#B42828]"
+          >
+            {errorMsg}
+          </div>
+        )}
+      </div>
+    </Modal>
+  );
+}

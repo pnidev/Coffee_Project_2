@@ -1,0 +1,340 @@
+import { Refund, TransactionWithReceipt } from '@/types/database';
+import {
+  formatShortDateFromKey,
+  getDaysInMonth,
+  getHCMCustomRangeExclusive,
+  getHCMDateKey,
+  getHCMDayRangeExclusive,
+  getHCMHour,
+  getHCMMonthRangeExclusive,
+  getHCMYearRangeExclusive,
+  listDateKeysInRange,
+} from '@/lib/time';
+
+export type ReportPeriodSpec =
+  | { type: 'daily'; date: string } // YYYY-MM-DD
+  | { type: 'monthly'; year: number; month: number } // month: 1..12
+  | { type: 'yearly'; year: number }
+  | { type: 'custom'; fromDate: string; toDate: string }; // YYYY-MM-DD
+
+export interface ReportRefundRow extends Refund {
+  tx_code: string;
+  session_code: string;
+  mica_code: string;
+  cancel_reason: string | null;
+}
+
+export interface TimeBucketRow {
+  key: string;
+  label: string;
+  collected_vnd: number;
+  refunded_vnd: number;
+  net_vnd: number;
+  tx_count: number;
+  refund_count: number;
+}
+
+export interface ReportSummary {
+  total_collected_vnd: number;
+  total_refunded_vnd: number;
+  net_revenue_vnd: number;
+  cash_vnd: number;
+  cash_count: number;
+  transfer_vnd: number;
+  transfer_count: number;
+  total_transactions: number;
+  initial_count: number;
+  extension_count: number;
+  refund_count: number;
+  refund_rate: number; // 0..1
+  active_days_count: number;
+  package_stats: {
+    initial_2h: number;
+    initial_4h: number;
+    extension_2h: number;
+    extension_4h: number;
+  };
+}
+
+export interface ReportDataset {
+  period: ReportPeriodSpec;
+  periodLabel: string;
+  fileName: string;
+  fromIso: string;
+  toExclusiveIso: string;
+  generatedAtIso: string;
+  summary: ReportSummary;
+  hourly_series: TimeBucketRow[]; // 24 hours (00..23)
+  daily_series: TimeBucketRow[]; // all days in month or custom range
+  monthly_series: TimeBucketRow[]; // 12 months (01..12)
+  transactions: TransactionWithReceipt[];
+  refunds: ReportRefundRow[];
+}
+
+export function getReportFileName(period: ReportPeriodSpec): string {
+  switch (period.type) {
+    case 'daily':
+      return `CoffeeTime_Daily_Report_${period.date}.xlsx`;
+    case 'monthly': {
+      const mm = String(period.month).padStart(2, '0');
+      return `CoffeeTime_Monthly_Report_${period.year}-${mm}.xlsx`;
+    }
+    case 'yearly':
+      return `CoffeeTime_Yearly_Report_${period.year}.xlsx`;
+    case 'custom': {
+      const safeFrom = period.fromDate <= period.toDate ? period.fromDate : period.toDate;
+      const safeTo = period.toDate >= period.fromDate ? period.toDate : period.fromDate;
+      return `CoffeeTime_Custom_Report_${safeFrom}_to_${safeTo}.xlsx`;
+    }
+  }
+}
+
+export function getReportPeriodLabel(period: ReportPeriodSpec): string {
+  switch (period.type) {
+    case 'daily': {
+      const [y, m, d] = period.date.split('-');
+      return `${d}/${m}/${y}`;
+    }
+    case 'monthly':
+      return `Tháng ${String(period.month).padStart(2, '0')}/${period.year}`;
+    case 'yearly':
+      return `Năm ${period.year}`;
+    case 'custom': {
+      const safeFrom = period.fromDate <= period.toDate ? period.fromDate : period.toDate;
+      const safeTo = period.toDate >= period.fromDate ? period.toDate : period.fromDate;
+      const [y1, m1, d1] = safeFrom.split('-');
+      const [y2, m2, d2] = safeTo.split('-');
+      return `${d1}/${m1}/${y1} – ${d2}/${m2}/${y2}`;
+    }
+  }
+}
+
+export function resolveReportRange(period: ReportPeriodSpec): {
+  fromIso: string;
+  toExclusiveIso: string;
+} {
+  switch (period.type) {
+    case 'daily': {
+      const r = getHCMDayRangeExclusive(period.date);
+      return { fromIso: r.from, toExclusiveIso: r.to };
+    }
+    case 'monthly': {
+      const monthKey = `${period.year}-${String(period.month).padStart(2, '0')}`;
+      const r = getHCMMonthRangeExclusive(monthKey);
+      return { fromIso: r.from, toExclusiveIso: r.to };
+    }
+    case 'yearly': {
+      const r = getHCMYearRangeExclusive(period.year);
+      return { fromIso: r.from, toExclusiveIso: r.to };
+    }
+    case 'custom': {
+      const r = getHCMCustomRangeExclusive(period.fromDate, period.toDate);
+      return { fromIso: r.from, toExclusiveIso: r.to };
+    }
+  }
+}
+
+/**
+ * Pure calculation engine for Daily, Monthly, Yearly, and Custom reports.
+ * Strictly follows CoffeeTime revenue rules:
+ * - Transactions counted by paid_at
+ * - Refunds counted by refunded_at
+ * - Net revenue = total_collected_vnd - total_refunded_vnd
+ */
+export function buildReportDataset(params: {
+  period: ReportPeriodSpec;
+  fromIso: string;
+  toExclusiveIso: string;
+  generatedAtIso: string;
+  transactions: TransactionWithReceipt[];
+  refunds: ReportRefundRow[];
+}): ReportDataset {
+  const { period, fromIso, toExclusiveIso, generatedAtIso, transactions, refunds } = params;
+
+  let total_collected_vnd = 0;
+  let cash_vnd = 0;
+  let cash_count = 0;
+  let transfer_vnd = 0;
+  let transfer_count = 0;
+
+  const package_stats = {
+    initial_2h: 0,
+    initial_4h: 0,
+    extension_2h: 0,
+    extension_4h: 0,
+  };
+
+  const activeDayKeys = new Set<string>();
+
+  for (const tx of transactions) {
+    total_collected_vnd += tx.amount_vnd;
+    activeDayKeys.add(getHCMDateKey(tx.paid_at));
+
+    if (tx.payment_method === 'cash') {
+      cash_vnd += tx.amount_vnd;
+      cash_count += 1;
+    } else {
+      transfer_vnd += tx.amount_vnd;
+      transfer_count += 1;
+    }
+
+    if (tx.type === 'initial' && tx.package_code === '2h') package_stats.initial_2h += 1;
+    if (tx.type === 'initial' && tx.package_code === '4h') package_stats.initial_4h += 1;
+    if (tx.type === 'extension' && tx.package_code === '2h') package_stats.extension_2h += 1;
+    if (tx.type === 'extension' && tx.package_code === '4h') package_stats.extension_4h += 1;
+  }
+
+  let total_refunded_vnd = 0;
+  for (const ref of refunds) {
+    total_refunded_vnd += ref.amount_vnd;
+  }
+
+  const net_revenue_vnd = total_collected_vnd - total_refunded_vnd;
+  const refund_rate =
+    total_collected_vnd > 0 ? total_refunded_vnd / total_collected_vnd : 0;
+
+  const summary: ReportSummary = {
+    total_collected_vnd,
+    total_refunded_vnd,
+    net_revenue_vnd,
+    cash_vnd,
+    cash_count,
+    transfer_vnd,
+    transfer_count,
+    total_transactions: transactions.length,
+    initial_count: package_stats.initial_2h + package_stats.initial_4h,
+    extension_count: package_stats.extension_2h + package_stats.extension_4h,
+    refund_count: refunds.length,
+    refund_rate,
+    active_days_count: activeDayKeys.size,
+    package_stats,
+  };
+
+  // 1. Hourly Series (00..23) — always 24 buckets for Daily report
+  const hourly_series: TimeBucketRow[] = Array.from({ length: 24 }, (_, h) => ({
+    key: String(h).padStart(2, '0'),
+    label: `${String(h).padStart(2, '0')}:00`,
+    collected_vnd: 0,
+    refunded_vnd: 0,
+    net_vnd: 0,
+    tx_count: 0,
+    refund_count: 0,
+  }));
+
+  if (period.type === 'daily') {
+    for (const tx of transactions) {
+      const h = getHCMHour(tx.paid_at);
+      hourly_series[h].collected_vnd += tx.amount_vnd;
+      hourly_series[h].tx_count += 1;
+    }
+    for (const ref of refunds) {
+      const h = getHCMHour(ref.refunded_at);
+      hourly_series[h].refunded_vnd += ref.amount_vnd;
+      hourly_series[h].refund_count += 1;
+    }
+    for (const row of hourly_series) {
+      row.net_vnd = row.collected_vnd - row.refunded_vnd;
+    }
+  }
+
+  // 2. Daily Series — full days for Monthly (1..lastDay) or Custom (fromDate..toDate)
+  let dailyKeys: string[] = [];
+  if (period.type === 'monthly') {
+    const days = getDaysInMonth(period.year, period.month);
+    const mm = String(period.month).padStart(2, '0');
+    dailyKeys = Array.from(
+      { length: days },
+      (_, i) => `${period.year}-${mm}-${String(i + 1).padStart(2, '0')}`
+    );
+  } else if (period.type === 'custom') {
+    dailyKeys = listDateKeysInRange(period.fromDate, period.toDate);
+  } else if (period.type === 'daily') {
+    dailyKeys = [period.date];
+  }
+
+  const dailyMap = new Map<string, TimeBucketRow>();
+  for (const dk of dailyKeys) {
+    dailyMap.set(dk, {
+      key: dk,
+      label: period.type === 'monthly' ? dk.slice(8, 10) : formatShortDateFromKey(dk),
+      collected_vnd: 0,
+      refunded_vnd: 0,
+      net_vnd: 0,
+      tx_count: 0,
+      refund_count: 0,
+    });
+  }
+
+  if (dailyKeys.length > 0) {
+    for (const tx of transactions) {
+      const dk = getHCMDateKey(tx.paid_at);
+      const bucket = dailyMap.get(dk);
+      if (bucket) {
+        bucket.collected_vnd += tx.amount_vnd;
+        bucket.tx_count += 1;
+      }
+    }
+    for (const ref of refunds) {
+      const dk = getHCMDateKey(ref.refunded_at);
+      const bucket = dailyMap.get(dk);
+      if (bucket) {
+        bucket.refunded_vnd += ref.amount_vnd;
+        bucket.refund_count += 1;
+      }
+    }
+    for (const bucket of dailyMap.values()) {
+      bucket.net_vnd = bucket.collected_vnd - bucket.refunded_vnd;
+    }
+  }
+  const daily_series = Array.from(dailyMap.values());
+
+  // 3. Monthly Series — always 12 months (Tháng 1..Tháng 12) for Yearly report
+  const yearVal = period.type === 'yearly' ? period.year : 2026;
+  const monthly_series: TimeBucketRow[] = Array.from({ length: 12 }, (_, idx) => {
+    const mm = String(idx + 1).padStart(2, '0');
+    return {
+      key: `${yearVal}-${mm}`,
+      label: `Tháng ${idx + 1}`,
+      collected_vnd: 0,
+      refunded_vnd: 0,
+      net_vnd: 0,
+      tx_count: 0,
+      refund_count: 0,
+    };
+  });
+
+  if (period.type === 'yearly') {
+    for (const tx of transactions) {
+      const mIdx = Number(getHCMDateKey(tx.paid_at).slice(5, 7)) - 1;
+      if (mIdx >= 0 && mIdx < 12) {
+        monthly_series[mIdx].collected_vnd += tx.amount_vnd;
+        monthly_series[mIdx].tx_count += 1;
+      }
+    }
+    for (const ref of refunds) {
+      const mIdx = Number(getHCMDateKey(ref.refunded_at).slice(5, 7)) - 1;
+      if (mIdx >= 0 && mIdx < 12) {
+        monthly_series[mIdx].refunded_vnd += ref.amount_vnd;
+        monthly_series[mIdx].refund_count += 1;
+      }
+    }
+    for (const row of monthly_series) {
+      row.net_vnd = row.collected_vnd - row.refunded_vnd;
+    }
+  }
+
+  return {
+    period,
+    periodLabel: getReportPeriodLabel(period),
+    fileName: getReportFileName(period),
+    fromIso,
+    toExclusiveIso,
+    generatedAtIso,
+    summary,
+    hourly_series,
+    daily_series,
+    monthly_series,
+    transactions,
+    refunds,
+  };
+}

@@ -1,0 +1,193 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import { toPng } from 'html-to-image';
+import { Coffee, Download, FileCheck2, ShieldAlert } from 'lucide-react';
+import { Receipt } from '@/types/database';
+import { mockEngine } from '@/lib/mock/service';
+import { formatVND } from '@/lib/money';
+import { formatDateTimeHCM } from '@/lib/time';
+import { PAYMENT_METHOD_LABELS } from '@/lib/schemas';
+import { Button } from '@/components/ui/Button';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+
+export function ReceiptPublicView({ token }: { token: string }) {
+  const [receipt, setReceipt] = useState<Receipt | null | undefined>(undefined);
+  const [downloading, setDownloading] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const found = mockEngine.getReceiptByToken(token);
+    setReceipt(found);
+  }, [token]);
+
+  const handleDownloadPng = async () => {
+    if (!cardRef.current || !receipt) return;
+    setDownloading(true);
+    try {
+      const dataUrl = await toPng(cardRef.current, {
+        cacheBust: true,
+        pixelRatio: 2,
+        backgroundColor: '#FFFFFF',
+      });
+      const link = document.createElement('a');
+      link.download = `CoffeeTime-${receipt.snapshot.receipt_code}.png`;
+      link.href = dataUrl;
+      link.click();
+    } catch {
+      // Fallback: prompt browser print
+      window.print();
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  if (receipt === undefined) {
+    return (
+      <div className="min-h-screen bg-[#F7F7F4] flex items-center justify-center p-4">
+        <div className="text-sm text-[#626B66]">Đang tải phiếu xác nhận thanh toán...</div>
+      </div>
+    );
+  }
+
+  if (!receipt) {
+    return (
+      <div className="min-h-screen bg-[#F7F7F4] flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E8E5] p-6 text-center shadow-xs">
+          <div className="mx-auto h-12 w-12 rounded-2xl bg-[#FDECEC] text-[#C93B3B] flex items-center justify-center">
+            <ShieldAlert className="h-6 w-6" />
+          </div>
+          <h1 className="mt-4 text-lg font-bold text-[#252B28]">
+            Không tìm thấy phiếu thanh toán
+          </h1>
+          <p className="mt-1.5 text-sm text-[#626B66] leading-relaxed">
+            Đường dẫn phiếu không hợp lệ hoặc chưa tồn tại trên thiết bị này. Vui lòng yêu cầu nhân viên quầy mở lại mã QR chính xác.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const snap = receipt.snapshot;
+  const isExtension = snap.transaction_type === 'extension';
+
+  return (
+    <div className="min-h-screen bg-[#F7F7F4] py-6 px-4 sm:py-10 flex flex-col items-center">
+      <div className="w-full max-w-md space-y-4">
+        {/* Printable / Downloadable Receipt Card */}
+        <div
+          ref={cardRef}
+          className="rounded-2xl bg-white border border-[#E5E8E5] shadow-sm overflow-hidden"
+        >
+          {/* Brand Header */}
+          <div className="bg-[#315C48] text-white px-6 py-5 text-center">
+            <div className="mx-auto h-11 w-11 rounded-xl bg-white/15 flex items-center justify-center">
+              <Coffee className="h-5 w-5 text-white" />
+            </div>
+            <h1 className="mt-2.5 text-lg font-bold tracking-tight">{snap.shop_name}</h1>
+            <p className="mt-0.5 text-xs text-white/80">{snap.shop_address}</p>
+            <p className="text-xs text-white/80 tabular-nums">Hotline: {snap.shop_hotline}</p>
+          </div>
+
+          {/* Receipt Body */}
+          <div className="p-6 space-y-5">
+            <div className="text-center space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#315C48]">
+                <FileCheck2 className="h-4 w-4" />
+                Phiếu xác nhận thanh toán điện tử
+              </div>
+              <div className="text-3xl font-bold text-[#252B28] tabular-nums">
+                {formatVND(snap.amount_vnd)}
+              </div>
+              <div className="flex justify-center pt-1">
+                <StatusBadge kind={snap.transaction_type} />
+              </div>
+            </div>
+
+            <div className="border-t border-dashed border-[#D8DFDA]" />
+
+            <dl className="space-y-2.5 text-sm">
+              <div className="flex justify-between gap-4">
+                <dt className="text-[#626B66]">Mã phiếu</dt>
+                <dd className="font-mono font-semibold text-[#252B28]">
+                  {snap.receipt_code}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[#626B66]">Mã giao dịch</dt>
+                <dd className="font-mono font-medium text-[#252B28]">{snap.tx_code}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[#626B66]">Mã phiên sử dụng</dt>
+                <dd className="font-mono font-medium text-[#252B28]">
+                  {snap.session_code}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[#626B66]">Mã mica</dt>
+                <dd className="font-bold text-[#252B28] tabular-nums">
+                  Mica {snap.mica_code}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[#626B66]">Gói dịch vụ</dt>
+                <dd className="font-semibold text-[#252B28]">{snap.package_name}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[#626B66]">Phương thức</dt>
+                <dd className="font-medium text-[#252B28]">
+                  {PAYMENT_METHOD_LABELS[snap.payment_method]}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[#626B66]">Thời điểm thanh toán</dt>
+                <dd className="font-medium text-[#252B28] tabular-nums text-right">
+                  {formatDateTimeHCM(snap.paid_at)}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="rounded-xl bg-[#F7F7F4] border border-[#E5E8E5] p-3.5 space-y-2 text-xs sm:text-sm">
+              {isExtension && (
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#626B66]">Phiên bắt đầu lúc</span>
+                  <span className="font-medium text-[#252B28] tabular-nums">
+                    {formatDateTimeHCM(snap.session_started_at)}
+                  </span>
+                </div>
+              )}
+              <div className="flex justify-between gap-2">
+                <span className="text-[#626B66]">Bắt đầu áp dụng gói</span>
+                <span className="font-semibold text-[#252B28] tabular-nums">
+                  {formatDateTimeHCM(snap.period_start)}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-[#626B66]">Kết thúc gói</span>
+                <span className="font-bold text-[#315C48] tabular-nums">
+                  {formatDateTimeHCM(snap.period_end)}
+                </span>
+              </div>
+            </div>
+
+            <p className="text-[11px] text-[#737B76] text-center leading-relaxed">
+              Đây là phiếu xác nhận thanh toán điện tử của CoffeeTime, không phải hóa đơn điện tử GTGT (VAT). Cảm ơn quý khách đã sử dụng dịch vụ!
+            </p>
+          </div>
+        </div>
+
+        {/* Download CTA */}
+        <Button
+          variant="primary"
+          size="lg"
+          className="w-full"
+          loading={downloading}
+          onClick={handleDownloadPng}
+          leftIcon={<Download className="h-4 w-4" />}
+        >
+          Tải phiếu về máy (PNG)
+        </Button>
+      </div>
+    </div>
+  );
+}

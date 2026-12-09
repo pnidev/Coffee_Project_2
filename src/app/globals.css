@@ -1,0 +1,123 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root {
+  /* Standard shadcn/ui & Origin UI semantic tokens (aligned with CoffeeTime palette) */
+  --background: #F7F7F4;
+  --foreground: #252B28;
+  --card: #FFFFFF;
+  --card-foreground: #252B28;
+  --popover: #FFFFFF;
+  --popover-foreground: #252B28;
+  --primary: #315C48;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E9F0EA;
+  --secondary-foreground: #254737;
+  --muted: #F1F2F0;
+  --muted-foreground: #626B66;
+  --accent: #E9F0EA;
+  --accent-foreground: #252B28;
+  --destructive: #C93B3B;
+  --destructive-foreground: #FFFFFF;
+  --border: #E5E8E5;
+  --input: #DCE1DD;
+  --ring: #315C48;
+  --radius: 0.75rem;
+
+  /* Neobrutalism Components tokens */
+  --main: #315C48;
+  --main-foreground: #FFFFFF;
+  --secondary-background: #FFFFFF;
+  --overlay: rgba(24, 33, 28, 0.45);
+  --shadow: 4px 4px 0px 0px #252B28;
+}
+
+@theme inline {
+  /* CoffeeTime brand tokens */
+  --color-brand-primary: #315C48;
+  --color-brand-hover: #274A39;
+  --color-brand-light: #E9F0EA;
+  --color-bg-cream: #F7F7F4;
+  --color-surface-white: #FFFFFF;
+  --color-text-primary: #252B28;
+  --color-text-secondary: #626B66;
+  --color-border-light: #E5E8E5;
+  --color-accent-gold: #D99A42;
+
+  /* shadcn/ui & Origin UI mapped tokens */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Neobrutalism mapped tokens */
+  --color-main: var(--main);
+  --color-main-foreground: var(--main-foreground);
+  --color-secondary-background: var(--secondary-background);
+  --color-overlay: var(--overlay);
+  --shadow-shadow: var(--shadow);
+  --spacing-boxShadowX: 4px;
+  --spacing-boxShadowY: 4px;
+  --spacing-reverseBoxShadowX: -4px;
+  --spacing-reverseBoxShadowY: -4px;
+  --radius-base: 0.5rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #F7F7F4;
+    color: #252B28;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Crisp keyboard focus states per uxui.pdf 14.4 */
+  :focus-visible {
+    outline: 2px solid #315C48;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D4DAD6;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B4BEB8;
+}
