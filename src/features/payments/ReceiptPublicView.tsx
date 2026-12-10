@@ -44,23 +44,23 @@ export function ReceiptPublicView({ token }: { token: string }) {
 
   if (receipt === undefined) {
     return (
-      <div className="min-h-screen bg-[#F7F7F4] flex items-center justify-center p-4">
-        <div className="text-sm text-[#626B66]">Đang tải phiếu xác nhận thanh toán...</div>
+      <div className="min-h-screen bg-[#F5F4EF] flex items-center justify-center p-4">
+        <div className="text-sm text-[#5A645E]">Đang tải phiếu xác nhận thanh toán…</div>
       </div>
     );
   }
 
   if (!receipt) {
     return (
-      <div className="min-h-screen bg-[#F7F7F4] flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-2xl bg-white border border-[#E5E8E5] p-6 text-center shadow-xs">
-          <div className="mx-auto h-12 w-12 rounded-2xl bg-[#FDECEC] text-[#C93B3B] flex items-center justify-center">
-            <ShieldAlert className="h-6 w-6" />
+      <div className="min-h-screen bg-[#F5F4EF] flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-xl bg-white border border-[#E4E6E1] p-6 text-center">
+          <div className="mx-auto h-11 w-11 rounded-xl bg-[#FDF0F0] text-[#B83232] flex items-center justify-center">
+            <ShieldAlert className="h-5 w-5" aria-hidden="true" />
           </div>
-          <h1 className="mt-4 text-lg font-bold text-[#252B28]">
+          <h1 className="mt-4 font-display text-xl font-semibold text-[#1E2521]">
             Không tìm thấy phiếu thanh toán
           </h1>
-          <p className="mt-1.5 text-sm text-[#626B66] leading-relaxed">
+          <p className="mt-1.5 text-sm text-[#5A645E] leading-relaxed">
             Đường dẫn phiếu không hợp lệ hoặc chưa tồn tại trên thiết bị này. Vui lòng yêu cầu nhân viên quầy mở lại mã QR chính xác.
           </p>
         </div>
@@ -72,12 +72,12 @@ export function ReceiptPublicView({ token }: { token: string }) {
   const isExtension = snap.transaction_type === 'extension';
 
   return (
-    <div className="min-h-screen bg-[#F7F7F4] py-6 px-4 sm:py-10 flex flex-col items-center">
+    <div className="min-h-screen bg-[#F5F4EF] py-6 px-4 sm:py-10 flex flex-col items-center">
       <div className="w-full max-w-md space-y-4">
-        {/* Printable / Downloadable Receipt Card */}
+        {/* Printable / Downloadable Receipt Card — crisp border, zero ghost shadow */}
         <div
           ref={cardRef}
-          className="rounded-2xl bg-white border border-[#E5E8E5] shadow-sm overflow-hidden"
+          className="rounded-2xl bg-white border border-[#E4E6E1] overflow-hidden"
         >
           {/* Brand Header */}
           <div className="bg-[#315C48] text-white px-6 py-5 text-center">
@@ -106,7 +106,7 @@ export function ReceiptPublicView({ token }: { token: string }) {
               </div>
             </div>
 
-            <div className="border-t border-dashed border-[#D8DFDA]" />
+            <div className="border-t border-[#ECEEE9]" />
 
             <dl className="space-y-2.5 text-sm">
               <div className="flex justify-between gap-4">
@@ -195,7 +195,7 @@ export function ReceiptPublicView({ token }: { token: string }) {
           className="w-full"
           loading={downloading}
           onClick={handleDownloadPng}
-          leftIcon={<Download className="h-4 w-4" />}
+          leftIcon={<Download className="h-4 w-4" aria-hidden="true" />}
         >
           Tải phiếu về máy (PNG)
         </Button>

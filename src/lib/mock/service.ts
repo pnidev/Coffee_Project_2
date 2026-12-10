@@ -549,8 +549,8 @@ export class MockCoffeeTimeEngine {
       entity_id: session.id,
       actor_id: MOCK_STAFF.user_id,
       actor_name: MOCK_STAFF.full_name,
-      detail: `Hủy phiên ${session.session_code} (Mica ${session.mica_code}) — Lý do: ${reasonText}${
-        requestedRefund > 0 ? ` — Hoàn: ${requestedRefund}đ` : ' — Không hoàn tiền'
+      detail: `Hủy phiên ${session.session_code} (Mica ${session.mica_code}), lý do: ${reasonText}${
+        requestedRefund > 0 ? `, hoàn: ${requestedRefund}đ` : ', không hoàn tiền'
       }`,
       created_at: nowIso,
     });
@@ -735,9 +735,9 @@ export class MockCoffeeTimeEngine {
       const sess = sessionById.get(ref.session_id);
       return {
         ...ref,
-        tx_code: tx?.tx_code ?? '—',
-        session_code: sess?.session_code ?? tx?.session_code ?? '—',
-        mica_code: sess?.mica_code ?? tx?.mica_code ?? '—',
+        tx_code: tx?.tx_code ?? '-',
+        session_code: sess?.session_code ?? tx?.session_code ?? '-',
+        mica_code: sess?.mica_code ?? tx?.mica_code ?? '-',
         cancel_reason: sess?.cancel_reason ?? null,
       };
     });

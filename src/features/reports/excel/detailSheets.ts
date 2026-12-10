@@ -294,8 +294,8 @@ export function buildRefundsSheet(
       const rowIdx = dataStartRow + idx;
       const reasonDetail = [ref.cancel_reason, ref.note]
         .filter(Boolean)
-        .join(' — ');
-      const text = reasonDetail || '—';
+        .join(': ');
+      const text = reasonDetail || '-';
       const estimatedLines = Math.max(1, Math.ceil(text.length / 44));
       const rowHeight = Math.max(21, estimatedLines * 15 + 6);
 

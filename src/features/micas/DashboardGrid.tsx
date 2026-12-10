@@ -165,13 +165,13 @@ export function DashboardGrid() {
           {Array.from({ length: 10 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-[208px] rounded-2xl bg-white border border-[#E2E4DE] animate-pulse"
+              className="min-h-[196px] rounded-xl bg-white border border-[#E4E6E1] animate-pulse"
             />
           ))}
         </div>
       ) : filteredMicas.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-[#E6E9E6] py-12 px-4 text-center">
-          <p className="text-sm text-[#626B66]">
+        <div className="rounded-xl bg-white border border-[#E4E6E1] py-12 px-4 text-center">
+          <p className="text-sm text-[#5A645E]">
             Không có thẻ mica nào phù hợp với bộ lọc.
           </p>
           <button
@@ -180,9 +180,9 @@ export function DashboardGrid() {
               setFilter('all');
               setSearch('');
             }}
-            className="mt-2 text-xs font-medium text-[#315C48] hover:underline cursor-pointer"
+            className="mt-2.5 inline-flex items-center rounded-lg bg-[#E9F0EA] hover:bg-[#DCE8DE] px-3 py-1.5 text-xs font-semibold text-[#274A39] transition-colors cursor-pointer"
           >
-            Hiển thị tất cả
+            Hiển thị tất cả 20 thẻ
           </button>
         </div>
       ) : (

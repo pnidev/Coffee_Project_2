@@ -111,7 +111,7 @@ export function buildCustomReportWorkbook(
     ws.getRow(r).height = 18;
   }
   const barChart = renderBarChartPng({
-    title: `Doanh thu thực tế — ${dataset.periodDisplayWithStatus}`,
+    title: `Doanh thu thực tế (${dataset.periodDisplayWithStatus})`,
     subtitle: 'Tổng hợp theo từng ngày trong khoảng thời gian tùy chọn',
     labels: dataset.daily_series.map((d) => d.label),
     values: dataset.daily_series.map((d) => Math.max(0, d.net_vnd)),
@@ -188,14 +188,14 @@ export function buildCustomReportWorkbook(
     24,
     'Tiền mặt',
     s.cash_count,
-    s.total_collected_vnd > 0 ? s.cash_vnd / s.total_collected_vnd : '—',
+    s.total_collected_vnd > 0 ? s.cash_vnd / s.total_collected_vnd : '-',
     s.cash_vnd
   );
   writePayRow(
     25,
     'Chuyển khoản',
     s.transfer_count,
-    s.total_collected_vnd > 0 ? s.transfer_vnd / s.total_collected_vnd : '—',
+    s.total_collected_vnd > 0 ? s.transfer_vnd / s.total_collected_vnd : '-',
     s.transfer_vnd,
     { striped: true }
   );
@@ -203,7 +203,7 @@ export function buildCustomReportWorkbook(
     26,
     'Tổng cộng',
     formulaVal('SUM(C24:C25)', s.total_transactions),
-    s.total_collected_vnd > 0 ? formulaVal('SUM(D24:D25)', 1) : '—',
+    s.total_collected_vnd > 0 ? formulaVal('SUM(D24:D25)', 1) : '-',
     formulaVal('SUM(E24:E25)', s.total_collected_vnd),
     { isTotal: true }
   );
@@ -269,7 +269,7 @@ export function buildCustomReportWorkbook(
     valStartCol: 10,
     valEndCol: 11,
     label: 'Tỷ lệ gia hạn (Gia hạn / Mua ban đầu)',
-    value: s.extension_rate !== null ? formulaVal('I26/H26', s.extension_rate) : '—',
+    value: s.extension_rate !== null ? formulaVal('I26/H26', s.extension_rate) : '-',
     numFmt: s.extension_rate !== null ? NUM_FMT.PCT : undefined,
     rowHeight: 19,
   });
@@ -378,7 +378,7 @@ export function buildCustomReportWorkbook(
     valStartCol: 10,
     valEndCol: 11,
     label: 'Tỷ lệ hoàn / Tổng tiền đã thu',
-    value: s.refund_rate !== null ? s.refund_rate : '—',
+    value: s.refund_rate !== null ? s.refund_rate : '-',
     numFmt: s.refund_rate !== null ? NUM_FMT.PCT : undefined,
     rowHeight: dayRowH,
     fontSize: dayFontSize,
@@ -401,7 +401,7 @@ export function buildCustomReportWorkbook(
     ws,
     footerRow,
     totalCols,
-    `Cà Phê Học Bài — Custom Period Report (${dataset.periodDisplayWithStatus}) — Đối chiếu khớp 100% với sheet Transactions & Refunds.`
+    `Cà Phê Học Bài | Custom Period Report (${dataset.periodDisplayWithStatus}). Đối chiếu khớp 100% với sheet Transactions & Refunds.`
   );
   ws.getRow(footerRow).height = 16;
 

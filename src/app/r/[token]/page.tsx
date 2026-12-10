@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ReceiptPublicView } from '@/features/payments/ReceiptPublicView';
 
 export const metadata: Metadata = {
-  title: 'Phiếu xác nhận thanh toán — Cà Phê Học Bài',
+  title: 'Phiếu xác nhận thanh toán | Cà Phê Học Bài',
   robots: {
     index: false,
     follow: false,

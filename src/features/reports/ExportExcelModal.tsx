@@ -22,30 +22,30 @@ interface ExportExcelModalProps {
 type ExportType = ReportPeriodSpec['type'];
 
 const TYPE_OPTIONS: Array<{ id: ExportType; label: string; short: string }> = [
-  { id: 'daily', label: 'Báo cáo ngày', short: 'Daily Report' },
-  { id: 'monthly', label: 'Báo cáo tháng', short: 'Monthly Report' },
-  { id: 'yearly', label: 'Báo cáo năm', short: 'Yearly Report' },
-  { id: 'custom', label: 'Tùy chọn', short: 'Custom Range' },
+  { id: 'daily', label: 'Báo cáo ngày', short: 'Phân tích theo 24 khung giờ' },
+  { id: 'monthly', label: 'Báo cáo tháng', short: 'Đủ ngày & thứ trong tuần' },
+  { id: 'yearly', label: 'Báo cáo năm', short: 'Tổng hợp 12 tháng & thứ' },
+  { id: 'custom', label: 'Khoảng tùy chọn', short: 'Theo ngày bắt đầu – kết thúc' },
 ];
 
 const TEMPLATE_CONTENTS: Record<ExportType, string[]> = {
   daily: [
-    'Sheet Daily_Overview: KPI ngày, cơ cấu thanh toán + biểu đồ, gói dịch vụ, hoàn tiền, biểu đồ & bảng doanh thu theo giờ (00:00–23:00)',
+    'Sheet Daily_Overview: 6 KPI ngày, cơ cấu thanh toán, doanh thu theo gói 2h/4h, tỷ lệ gia hạn, hoàn tiền, biểu đồ & bảng 24 khung giờ (00:00–23:00)',
     'Sheet Transactions: Chi tiết toàn bộ giao dịch thanh toán trong ngày',
     'Sheet Refunds: Chi tiết các khoản hoàn tiền phát sinh trong ngày',
   ],
   monthly: [
-    'Sheet Monthly_Overview: 5 KPI tháng (gồm số ngày có GD), biểu đồ xu hướng theo ngày, cơ cấu thanh toán, gói dịch vụ, bảng tổng hợp đủ các ngày trong tháng',
+    'Sheet Monthly_Overview: 6 KPI tháng, biểu đồ xu hướng theo ngày, cơ cấu thanh toán, doanh thu gói & tỷ lệ gia hạn, phân tích thứ trong tuần và bảng đủ các ngày trong tháng',
     'Sheet Transactions: Chi tiết toàn bộ giao dịch trong tháng',
     'Sheet Refunds: Chi tiết các khoản hoàn tiền phát sinh trong tháng',
   ],
   yearly: [
-    'Sheet Yearly_Overview: 6 KPI năm, biểu đồ hỗn hợp cột + đường 12 tháng, bảng tổng hợp 12 tháng, phân tích thanh toán, gói dịch vụ và hoàn tiền năm',
+    'Sheet Yearly_Overview: 6 KPI năm, biểu đồ cột + đường 12 tháng, bảng tổng hợp 12 tháng, phân tích thanh toán, doanh thu gói, hoàn tiền và thứ trong tuần',
     'Sheet Transactions: Chi tiết toàn bộ giao dịch trong năm',
     'Sheet Refunds: Chi tiết các khoản hoàn tiền phát sinh trong năm',
   ],
   custom: [
-    'Sheet Custom_Overview: Tổng quan khoảng ngày chọn, biểu đồ doanh thu theo ngày, thanh toán, gói dịch vụ và bảng tổng hợp theo ngày',
+    'Sheet Custom_Overview: 6 KPI tổng quan, biểu đồ doanh thu theo ngày, cơ cấu thanh toán, doanh thu gói, tỷ lệ gia hạn và bảng tổng hợp theo ngày',
     'Sheet Transactions: Chi tiết giao dịch trong khoảng thời gian',
     'Sheet Refunds: Chi tiết hoàn tiền trong khoảng thời gian',
   ],
@@ -168,10 +168,10 @@ export function ExportExcelModal({
               variant="primary"
               onClick={handleExport}
               loading={exporting}
-              leftIcon={<FileSpreadsheet className="h-4 w-4" />}
+              leftIcon={<FileSpreadsheet className="h-4 w-4" aria-hidden="true" />}
               className="w-full sm:w-auto"
             >
-              {exporting ? 'Đang tạo file Excel...' : 'Xuất Excel'}
+              {exporting ? 'Đang tạo file Excel…' : 'Xuất Excel'}
             </Button>
           </>
         )
@@ -231,15 +231,16 @@ export function ExportExcelModal({
 
         {/* 2. Period Picker */}
         <div>
-          <label className="block text-sm font-medium text-[#252B28] mb-2">
+          <span className="block text-sm font-medium text-[#1E2521] mb-2">
             Kỳ báo cáo
-          </label>
+          </span>
           {type === 'daily' && (
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full h-10 rounded-xl border border-[#DCE1DD] bg-white px-3.5 text-sm font-medium text-[#252B28] focus:border-[#315C48] focus:outline-none tabular-nums"
+              aria-label="Chọn ngày xuất báo cáo"
+              className="w-full h-10 rounded-lg border border-[#D7DBD4] bg-white px-3.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none tabular-nums"
             />
           )}
 
@@ -248,7 +249,8 @@ export function ExportExcelModal({
               <select
                 value={month}
                 onChange={(e) => setMonth(Number(e.target.value))}
-                className="h-10 rounded-xl border border-[#DCE1DD] bg-white px-3 text-sm font-medium text-[#252B28] focus:border-[#315C48] focus:outline-none"
+                aria-label="Chọn tháng xuất báo cáo"
+                className="h-10 rounded-lg border border-[#D7DBD4] bg-white px-3 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none cursor-pointer"
               >
                 {MONTH_OPTIONS.map((m) => (
                   <option key={m} value={m}>
@@ -259,7 +261,8 @@ export function ExportExcelModal({
               <select
                 value={year}
                 onChange={(e) => setYear(Number(e.target.value))}
-                className="h-10 rounded-xl border border-[#DCE1DD] bg-white px-3 text-sm font-medium text-[#252B28] focus:border-[#315C48] focus:outline-none"
+                aria-label="Chọn năm xuất báo cáo"
+                className="h-10 rounded-lg border border-[#D7DBD4] bg-white px-3 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none cursor-pointer"
               >
                 {YEAR_OPTIONS.map((y) => (
                   <option key={y} value={y}>
@@ -274,7 +277,8 @@ export function ExportExcelModal({
             <select
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
-              className="w-full h-10 rounded-xl border border-[#DCE1DD] bg-white px-3 text-sm font-medium text-[#252B28] focus:border-[#315C48] focus:outline-none"
+              aria-label="Chọn năm xuất báo cáo"
+              className="w-full h-10 rounded-lg border border-[#D7DBD4] bg-white px-3 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none cursor-pointer"
             >
               {YEAR_OPTIONS.map((y) => (
                 <option key={y} value={y}>
@@ -287,21 +291,33 @@ export function ExportExcelModal({
           {type === 'custom' && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <span className="block text-xs text-[#626B66] mb-1">Từ ngày</span>
+                <label
+                  htmlFor="export-from-date"
+                  className="block text-xs text-[#5A645E] mb-1"
+                >
+                  Từ ngày
+                </label>
                 <input
+                  id="export-from-date"
                   type="date"
                   value={fromDate}
                   onChange={(e) => setFromDate(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-[#DCE1DD] bg-white px-3 text-sm font-medium text-[#252B28] focus:border-[#315C48] focus:outline-none tabular-nums"
+                  className="w-full h-10 rounded-lg border border-[#D7DBD4] bg-white px-3 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none tabular-nums"
                 />
               </div>
               <div>
-                <span className="block text-xs text-[#626B66] mb-1">Đến ngày</span>
+                <label
+                  htmlFor="export-to-date"
+                  className="block text-xs text-[#5A645E] mb-1"
+                >
+                  Đến ngày
+                </label>
                 <input
+                  id="export-to-date"
                   type="date"
                   value={toDate}
                   onChange={(e) => setToDate(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-[#DCE1DD] bg-white px-3 text-sm font-medium text-[#252B28] focus:border-[#315C48] focus:outline-none tabular-nums"
+                  className="w-full h-10 rounded-lg border border-[#D7DBD4] bg-white px-3 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none tabular-nums"
                 />
               </div>
             </div>

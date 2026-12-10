@@ -34,10 +34,10 @@ export function MicaCard({
 }: MicaCardProps) {
   const session = mica.active_session;
 
-  // --- AVAILABLE CARD: quiet warm paper surface, zero redundant labels ---
+  // --- AVAILABLE CARD: quiet warm paper surface, highlights cleanly on hover ---
   if (!session) {
     return (
-      <div className="rounded-xl bg-[#FAF9F5] hover:bg-white border border-[#E4E6E1] hover:border-[#BFD0C5] p-4 transition-colors flex flex-col justify-between min-h-[196px]">
+      <div className="group rounded-xl bg-[#FAF9F5] hover:bg-white border border-[#E4E6E1] hover:border-[#BFD0C5] p-4 transition-colors flex flex-col justify-between min-h-[196px]">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <MicaTagIcon code={mica.mica_code} state="available" size="md" />
@@ -54,7 +54,7 @@ export function MicaCard({
         <button
           type="button"
           onClick={() => onStart(mica)}
-          className="mt-5 w-full h-9 rounded-lg bg-[#E9F0EA] hover:bg-[#315C48] text-[#274A39] hover:text-white text-[13px] font-semibold transition-colors cursor-pointer"
+          className="mt-5 w-full h-9 rounded-lg bg-[#E9F0EA] group-hover:bg-[#315C48] hover:bg-[#274A39] text-[#274A39] group-hover:text-white text-[13px] font-semibold transition-colors cursor-pointer"
         >
           Bắt đầu phiên
         </button>
@@ -169,7 +169,7 @@ export function MicaCard({
         </div>
       </div>
 
-      {/* Bottom: Balanced Action Row */}
+      {/* Bottom: Balanced Action Row — subtle divider protects Hủy from accidental taps */}
       <div
         className="pt-3 border-t border-[#EFEFE9] flex items-center gap-1.5"
         onClick={(e) => e.stopPropagation()}
@@ -189,6 +189,7 @@ export function MicaCard({
         >
           Checkout
         </button>
+        <span className="w-px h-4 bg-[#E4E6E1] mx-0.5 shrink-0" aria-hidden="true" />
         <button
           type="button"
           onClick={() => onCancel(mica)}

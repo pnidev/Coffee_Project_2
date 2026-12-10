@@ -121,8 +121,8 @@ export function CancelDialog({ mica, onClose }: CancelDialogProps) {
       onClose={onClose}
       title={
         step === 'form'
-          ? `Hủy phiên — Mica ${mica.mica_code}`
-          : `Xác nhận hủy phiên — Mica ${mica.mica_code}`
+          ? `Hủy phiên: Mica ${mica.mica_code}`
+          : `Xác nhận hủy phiên: Mica ${mica.mica_code}`
       }
       subtitle={
         step === 'form'
@@ -196,10 +196,10 @@ export function CancelDialog({ mica, onClose }: CancelDialogProps) {
             </div>
           </div>
 
-          {/* Step 1: Mandatory cancel reason */}
+          {/* Mandatory cancel reason */}
           <div>
-            <label className="block text-sm font-semibold text-[#252B28] mb-2">
-              1. Chọn lý do hủy <span className="text-[#C93B3B]">*</span>
+            <label className="block text-sm font-semibold text-[#1E2521] mb-2">
+              Chọn lý do hủy <span className="text-[#B83232]">*</span>
             </label>
             <div className="space-y-2">
               {REASON_OPTIONS.map((code) => {
@@ -245,10 +245,10 @@ export function CancelDialog({ mica, onClose }: CancelDialogProps) {
             )}
           </div>
 
-          {/* Step 2: Independent refund decision */}
+          {/* Independent refund decision */}
           <div>
-            <label className="block text-sm font-semibold text-[#252B28] mb-2">
-              2. Kết quả xử lý hoàn tiền
+            <label className="block text-sm font-semibold text-[#1E2521] mb-2">
+              Kết quả xử lý hoàn tiền
             </label>
             <div className="grid grid-cols-2 gap-3">
               <button

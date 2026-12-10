@@ -25,7 +25,7 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Cà Phê Học Bài — Quản lý thẻ mica & Doanh thu',
+  title: 'Cà Phê Học Bài | Quản lý thẻ mica & Doanh thu',
   description:
     'Hệ thống quản lý 20 thẻ mica, phiên sử dụng, thanh toán, phiếu QR điện tử và báo cáo doanh thu của Cà Phê Học Bài.',
 };

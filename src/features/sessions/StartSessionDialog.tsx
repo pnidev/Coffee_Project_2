@@ -71,7 +71,7 @@ export function StartSessionDialog({
     <Modal
       open={Boolean(mica)}
       onClose={onClose}
-      title={`Bắt đầu phiên — Mica ${mica.mica_code}`}
+      title={`Bắt đầu phiên: Mica ${mica.mica_code}`}
       preventBackdropClose={startMutation.isPending}
       footer={
         <>
@@ -169,7 +169,7 @@ export function StartSessionDialog({
         </div>
 
         {/* Clean Summary */}
-        <div className="rounded-xl bg-[#FAF9F6] border border-[#EAEAE4] px-4 py-3.5 flex items-center justify-between gap-4">
+        <div className="rounded-xl bg-[#F7F7F4] border border-[#E4E6E1] px-4 py-3.5 flex items-center justify-between gap-4">
           <div className="space-y-0.5 text-sm">
             <div className="font-semibold text-[#1F2622]">
               Mica {mica.mica_code} ({selectedPkg.name})

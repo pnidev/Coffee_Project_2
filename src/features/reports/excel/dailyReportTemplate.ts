@@ -173,14 +173,14 @@ export function buildDailyReportWorkbook(
     13,
     'Tiền mặt',
     s.cash_count,
-    s.total_collected_vnd > 0 ? s.cash_vnd / s.total_collected_vnd : '—',
+    s.total_collected_vnd > 0 ? s.cash_vnd / s.total_collected_vnd : '-',
     s.cash_vnd
   );
   writePayRow(
     14,
     'Chuyển khoản',
     s.transfer_count,
-    s.total_collected_vnd > 0 ? s.transfer_vnd / s.total_collected_vnd : '—',
+    s.total_collected_vnd > 0 ? s.transfer_vnd / s.total_collected_vnd : '-',
     s.transfer_vnd,
     { striped: true }
   );
@@ -188,7 +188,7 @@ export function buildDailyReportWorkbook(
     15,
     'Tổng cộng',
     formulaVal('SUM(C13:C14)', s.total_transactions),
-    s.total_collected_vnd > 0 ? formulaVal('SUM(D13:D14)', 1) : '—',
+    s.total_collected_vnd > 0 ? formulaVal('SUM(D13:D14)', 1) : '-',
     formulaVal('SUM(E13:E14)', s.total_collected_vnd),
     { isTotal: true }
   );
@@ -254,7 +254,7 @@ export function buildDailyReportWorkbook(
     valStartCol: 10,
     valEndCol: 11,
     label: 'Tỷ lệ gia hạn (Gia hạn / Mua ban đầu)',
-    value: s.extension_rate !== null ? formulaVal('I15/H15', s.extension_rate) : '—',
+    value: s.extension_rate !== null ? formulaVal('I15/H15', s.extension_rate) : '-',
     numFmt: s.extension_rate !== null ? NUM_FMT.PCT : undefined,
     rowHeight: 19,
   });
@@ -278,7 +278,7 @@ export function buildDailyReportWorkbook(
     ws.getRow(r).height = 18;
   }
   const hourlyChart = renderBarChartPng({
-    title: `Doanh thu theo giờ — Ngày ${dataset.periodDisplayWithStatus}`,
+    title: `Doanh thu theo giờ (Ngày ${dataset.periodDisplayWithStatus})`,
     subtitle: 'Tổng tiền thanh toán thành công theo từng khung giờ (Asia/Ho_Chi_Minh)',
     labels: dataset.hourly_series.map((h) => h.key),
     values: dataset.hourly_series.map((h) => h.collected_vnd),
@@ -386,7 +386,7 @@ export function buildDailyReportWorkbook(
     valStartCol: 10,
     valEndCol: 11,
     label: 'Tỷ lệ hoàn / Tổng tiền đã thu',
-    value: s.refund_rate !== null ? s.refund_rate : '—',
+    value: s.refund_rate !== null ? s.refund_rate : '-',
     numFmt: s.refund_rate !== null ? NUM_FMT.PCT : undefined,
     rowHeight: hourRowH,
     fontSize: 9.5,
@@ -412,7 +412,7 @@ export function buildDailyReportWorkbook(
     ws,
     footerRow,
     totalCols,
-    `Cà Phê Học Bài — Daily Business Report (${dataset.periodDisplayWithStatus}) — Đối chiếu khớp 100% với sheet Transactions & Refunds.`
+    `Cà Phê Học Bài | Daily Business Report (${dataset.periodDisplayWithStatus}). Đối chiếu khớp 100% với sheet Transactions & Refunds.`
   );
   ws.getRow(footerRow).height = 16;
 

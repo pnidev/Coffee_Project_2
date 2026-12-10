@@ -54,9 +54,11 @@ export function ReportsView() {
   const [pageSize, setPageSize] = useState(10);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [selectedReceipt, setSelectedReceipt] = useState<Receipt | null>(null);
+  const [inspectedBarKey, setInspectedBarKey] = useState<string | null>(null);
 
   useEffect(() => {
     setPage(1);
+    setInspectedBarKey(null);
   }, [activePeriod, detailTab, pageSize]);
 
   const buildSpecFromDraft = (modeOverride?: ReportMode): ReportPeriodSpec => {
@@ -189,9 +191,9 @@ export function ReportsView() {
         />
 
         {/* Framed Period Filter Group — clearly reads as a filter/search toolbar */}
-        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#FAF9F6] border border-[#E2E4DE] p-1.5 self-start xl:self-auto">
-          <div className="inline-flex items-center gap-1.5 pl-2 pr-1 text-xs font-medium text-[#5E6762]">
-            <Calendar className="h-4 w-4 text-[#315C48] shrink-0" />
+        <div className="flex flex-wrap items-center gap-2 rounded-lg bg-[#F7F7F4] border border-[#E4E6E1] p-1.5 self-start xl:self-auto">
+          <div className="inline-flex items-center gap-1.5 pl-2 pr-1 text-xs font-medium text-[#5A645E]">
+            <Calendar className="h-4 w-4 text-[#315C48] shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Kỳ lọc:</span>
           </div>
 
@@ -201,7 +203,7 @@ export function ReportsView() {
               value={draftDate}
               onChange={(e) => setDraftDate(e.target.value)}
               aria-label="Chọn ngày báo cáo"
-              className="h-9 rounded-lg border border-[#D8DCD6] bg-white px-2.5 text-sm font-medium text-[#1F2622] focus:border-[#315C48] focus:outline-none tabular-nums"
+              className="h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none tabular-nums"
             />
           )}
 
@@ -211,7 +213,7 @@ export function ReportsView() {
                 value={draftMonth}
                 onChange={(e) => setDraftMonth(Number(e.target.value))}
                 aria-label="Chọn tháng"
-                className="h-9 rounded-lg border border-[#D8DCD6] bg-white px-2.5 text-sm font-medium text-[#1F2622] focus:border-[#315C48] focus:outline-none cursor-pointer"
+                className="h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none cursor-pointer"
               >
                 {MONTH_OPTIONS.map((m) => (
                   <option key={m} value={m}>
@@ -223,7 +225,7 @@ export function ReportsView() {
                 value={draftYear}
                 onChange={(e) => setDraftYear(Number(e.target.value))}
                 aria-label="Chọn năm"
-                className="h-9 rounded-lg border border-[#D8DCD6] bg-white px-2.5 text-sm font-medium text-[#1F2622] focus:border-[#315C48] focus:outline-none cursor-pointer"
+                className="h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none cursor-pointer"
               >
                 {YEAR_OPTIONS.map((y) => (
                   <option key={y} value={y}>
@@ -239,7 +241,7 @@ export function ReportsView() {
               value={draftYear}
               onChange={(e) => setDraftYear(Number(e.target.value))}
               aria-label="Chọn năm báo cáo"
-              className="h-9 rounded-lg border border-[#D8DCD6] bg-white px-2.5 text-sm font-medium text-[#1F2622] focus:border-[#315C48] focus:outline-none cursor-pointer"
+              className="h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none cursor-pointer"
             >
               {YEAR_OPTIONS.map((y) => (
                 <option key={y} value={y}>
@@ -256,15 +258,15 @@ export function ReportsView() {
                 value={draftFrom}
                 onChange={(e) => setDraftFrom(e.target.value)}
                 aria-label="Từ ngày"
-                className="h-9 rounded-lg border border-[#D8DCD6] bg-white px-2.5 text-sm font-medium text-[#1F2622] focus:border-[#315C48] focus:outline-none tabular-nums"
+                className="h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none tabular-nums"
               />
-              <span className="text-xs text-[#737B76]">đến</span>
+              <span className="text-xs text-[#6C7670]">đến</span>
               <input
                 type="date"
                 value={draftTo}
                 onChange={(e) => setDraftTo(e.target.value)}
                 aria-label="Đến ngày"
-                className="h-9 rounded-lg border border-[#D8DCD6] bg-white px-2.5 text-sm font-medium text-[#1F2622] focus:border-[#315C48] focus:outline-none tabular-nums"
+                className="h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none tabular-nums"
               />
             </div>
           )}
@@ -273,7 +275,7 @@ export function ReportsView() {
             type="submit"
             variant="primary"
             size="sm"
-            leftIcon={<Search className="h-3.5 w-3.5" />}
+            leftIcon={<Search className="h-3.5 w-3.5" aria-hidden="true" />}
           >
             Xem báo cáo
           </Button>
@@ -281,11 +283,11 @@ export function ReportsView() {
       </form>
 
       {isLoading || !dataset || !s ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-24 rounded-2xl bg-white border border-[#E2E4DE] animate-pulse"
+              className="min-h-[100px] rounded-xl bg-white border border-[#E4E6E1] animate-pulse"
             />
           ))}
         </div>
@@ -295,7 +297,7 @@ export function ReportsView() {
           {dataset.incompleteNote && (
             <div className="rounded-xl bg-[#FFF9EC] border border-[#EED097] px-4 py-2.5 text-xs sm:text-sm text-[#8F4B06] flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold">
-                {dataset.periodLabel} — {dataset.incompleteNote}
+                {dataset.periodLabel} ({dataset.incompleteNote})
               </span>
               <span className="text-xs text-[#A66520]">
                 Kỳ báo cáo chưa kết thúc
@@ -399,7 +401,7 @@ export function ReportsView() {
                 <strong className="font-semibold text-[#315C48]">
                   {s.extension_rate !== null
                     ? `${(s.extension_rate * 100).toFixed(1)}%`
-                    : '—'}
+                    : '-'}
                 </strong>{' '}
                 <span className="text-[#6C7670]">
                   (tỷ lệ giao dịch, không phải khách quay lại)
@@ -462,11 +464,46 @@ export function ReportsView() {
           {/* Period Chart + Payment Structure */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
             <div className="lg:col-span-2 rounded-xl bg-white border border-[#E4E6E1] p-5 flex flex-col justify-between">
-              <div className="mb-4">
-                <h2 className="text-base font-semibold text-[#1F2622]">
-                  {chartMeta.title}
-                </h2>
-                <p className="text-xs text-[#5E6762] mt-0.5">{chartMeta.subtitle}</p>
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-3">
+                <div>
+                  <h2 className="text-[15px] font-semibold text-[#1E2521]">
+                    {chartMeta.title}
+                  </h2>
+                  <p className="text-xs text-[#5A645E] mt-0.5">{chartMeta.subtitle}</p>
+                </div>
+
+                {/* Interactive hover/tap inspector — works smoothly on both Desktop & Mobile */}
+                {(() => {
+                  const activeRow =
+                    chartMeta.rows.find((r) => r.key === inspectedBarKey) ?? null;
+                  if (!activeRow) {
+                    return (
+                      <span className="text-[11px] text-[#6C7670] self-start sm:self-center">
+                        Chạm hoặc di chuột vào cột để xem chi tiết
+                      </span>
+                    );
+                  }
+                  return (
+                    <div className="rounded-lg bg-[#F7F7F4] border border-[#E4E6E1] px-3 py-1.5 text-xs flex flex-wrap items-center gap-x-3 gap-y-0.5 tabular-nums">
+                      <span className="font-semibold text-[#1E2521]">
+                        {dataset.period.type === 'daily'
+                          ? `Khung ${activeRow.label}`
+                          : activeRow.label}
+                      </span>
+                      <span className="text-[#5A645E]">
+                        Thu <strong className="text-[#1E2521]">{formatVND(activeRow.collected_vnd)}</strong>
+                      </span>
+                      {activeRow.refunded_vnd > 0 && (
+                        <span className="text-[#B42E2E]">
+                          Hoàn -{formatVND(activeRow.refunded_vnd)}
+                        </span>
+                      )}
+                      <span className="text-[#315C48] font-semibold">
+                        Thực {formatVND(activeRow.net_vnd)} ({activeRow.tx_count} GD)
+                      </span>
+                    </div>
+                  );
+                })()}
               </div>
 
               <div className="h-52 flex items-end gap-1 sm:gap-2 pt-6 overflow-x-auto pb-1">
@@ -481,13 +518,21 @@ export function ReportsView() {
                     chartMeta.rows.length <= 14 ||
                     idx % 2 === 0 ||
                     idx === chartMeta.rows.length - 1;
+                  const isSelected = inspectedBarKey === row.key;
                   return (
-                    <div
+                    <button
                       key={row.key}
-                      className="flex-1 min-w-[20px] flex flex-col items-center group"
+                      type="button"
+                      onMouseEnter={() => setInspectedBarKey(row.key)}
+                      onFocus={() => setInspectedBarKey(row.key)}
+                      onClick={() =>
+                        setInspectedBarKey((prev) => (prev === row.key ? null : row.key))
+                      }
+                      aria-label={`${row.label}: Doanh thu thực ${formatVND(row.net_vnd)}, ${row.tx_count} giao dịch`}
+                      className="flex-1 min-w-[20px] flex flex-col items-center group cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-[#315C48]"
                     >
                       {chartMeta.rows.length <= 12 && val > 0 && (
-                        <span className="text-[10px] font-semibold text-[#1F2622] tabular-nums mb-1">
+                        <span className="text-[10px] font-semibold text-[#1E2521] tabular-nums mb-1">
                           {val >= 1_000_000
                             ? `${(val / 1_000_000).toFixed(1)}M`
                             : `${Math.round(val / 1000)}k`}
@@ -498,12 +543,20 @@ export function ReportsView() {
                         className={cn(
                           'w-full max-w-[34px] rounded-t-md transition-colors',
                           val > 0
-                            ? 'bg-[#315C48] group-hover:bg-[#274A39]'
-                            : 'bg-[#ECECE6]'
+                            ? isSelected
+                              ? 'bg-[#1E3F30]'
+                              : 'bg-[#315C48] group-hover:bg-[#274A39]'
+                            : isSelected
+                              ? 'bg-[#C8CEC8]'
+                              : 'bg-[#ECEEE9]'
                         )}
-                        title={`${row.label} — Thu: ${formatVND(row.collected_vnd)}, Hoàn: ${formatVND(row.refunded_vnd)}, Thực tế: ${formatVND(row.net_vnd)} (${row.tx_count} GD)`}
                       />
-                      <span className="mt-2 text-[10px] font-medium text-[#5E6762] tabular-nums h-4">
+                      <span
+                        className={cn(
+                          'mt-2 text-[10px] font-medium tabular-nums h-4',
+                          isSelected ? 'text-[#1E2521] font-semibold' : 'text-[#5A645E]'
+                        )}
+                      >
                         {showXLabel
                           ? dataset.period.type === 'yearly'
                             ? `T${idx + 1}`
@@ -512,7 +565,7 @@ export function ReportsView() {
                               : row.label
                           : ''}
                       </span>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -578,7 +631,7 @@ export function ReportsView() {
                 <span className="font-semibold text-[#1F2622] tabular-nums">
                   {s.refund_rate !== null
                     ? `${(s.refund_rate * 100).toFixed(1)}%`
-                    : '—'}
+                    : '-'}
                 </span>
               </div>
             </div>
@@ -654,7 +707,7 @@ export function ReportsView() {
                                   -{formatVND(tx.refunded_vnd)}
                                 </span>
                               ) : (
-                                <span className="text-xs text-[#8E9691]">—</span>
+                                <span className="text-xs text-[#8E9691]">-</span>
                               )}
                             </td>
                             <td className="py-3 px-4 text-right">
@@ -730,10 +783,10 @@ export function ReportsView() {
               </div>
             ) : (
               <>
-                <div className="overflow-x-auto">
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-[#ECECE6] bg-[#FAF9F6] text-xs font-semibold text-[#55605A]">
+                      <tr className="border-b border-[#ECEEE9] bg-[#F7F7F4] text-xs font-semibold text-[#5A645E]">
                         <th className="py-3 px-4">Mã hoàn tiền</th>
                         <th className="py-3 px-4">Mã GD gốc</th>
                         <th className="py-3 px-4">Thẻ mica</th>
@@ -744,29 +797,61 @@ export function ReportsView() {
                     </thead>
                     <tbody className="divide-y divide-[#F0EFEA] text-sm">
                       {pagedRefunds.map((ref) => (
-                        <tr key={ref.id} className="hover:bg-[#FAF9F6]">
-                          <td className="py-3 px-4 font-mono text-xs font-semibold text-[#1F2622]">
+                        <tr key={ref.id} className="hover:bg-[#F7F7F4]">
+                          <td className="py-3 px-4 font-mono text-xs font-semibold text-[#1E2521]">
                             {ref.refund_code}
                           </td>
                           <td className="py-3 px-4 font-mono text-xs text-[#4F5853]">
                             {ref.tx_code}
                           </td>
-                          <td className="py-3 px-4 text-xs font-medium text-[#1F2622] tabular-nums">
+                          <td className="py-3 px-4 text-xs font-medium text-[#1E2521] tabular-nums">
                             Mica {ref.mica_code}
                           </td>
                           <td className="py-3 px-4 text-xs text-[#3C4540] tabular-nums">
                             {formatDateTimeHCM(ref.refunded_at)}
                           </td>
                           <td className="py-3 px-4 text-xs text-[#4F5853]">
-                            {[ref.cancel_reason, ref.note].filter(Boolean).join(' — ') || '—'}
+                            {[ref.cancel_reason, ref.note].filter(Boolean).join(': ') || '-'}
                           </td>
-                          <td className="py-3 px-4 text-right font-semibold text-[#B83232] tabular-nums">
+                          <td className="py-3 px-4 text-right font-semibold text-[#B42E2E] tabular-nums">
                             -{formatVND(ref.amount_vnd)}
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
+                </div>
+
+                {/* Mobile Card View for Refunds */}
+                <div className="md:hidden divide-y divide-[#EFEFE9]">
+                  {pagedRefunds.map((ref) => (
+                    <div key={ref.id} className="p-4 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="font-mono text-xs font-semibold text-[#1E2521]">
+                            {ref.refund_code}
+                          </span>
+                          <span className="ml-2 text-xs text-[#5A645E] tabular-nums">
+                            Mica {ref.mica_code}
+                          </span>
+                        </div>
+                        <span className="font-bold text-[#B42E2E] tabular-nums">
+                          -{formatVND(ref.amount_vnd)}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5A645E]">
+                        <span className="font-mono">{ref.tx_code}</span>
+                        <span className="tabular-nums">
+                          {formatDateTimeHCM(ref.refunded_at)}
+                        </span>
+                      </div>
+                      {(ref.cancel_reason || ref.note) && (
+                        <p className="text-xs text-[#4F5853] leading-relaxed">
+                          {[ref.cancel_reason, ref.note].filter(Boolean).join(': ')}
+                        </p>
+                      )}
+                    </div>
+                  ))}
                 </div>
 
                 <Pagination

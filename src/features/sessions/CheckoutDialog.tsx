@@ -47,7 +47,7 @@ export function CheckoutDialog({ mica, onClose }: CheckoutDialogProps) {
     <Modal
       open={Boolean(mica)}
       onClose={onClose}
-      title={`Checkout — Mica ${mica.mica_code}`}
+      title={`Checkout: Mica ${mica.mica_code}`}
       subtitle="Xác nhận kết thúc phiên sử dụng cho khách."
       maxWidthClass="sm:max-w-md"
       preventBackdropClose={checkoutMutation.isPending}
@@ -73,7 +73,7 @@ export function CheckoutDialog({ mica, onClose }: CheckoutDialogProps) {
       }
     >
       <div className="space-y-4">
-        <div className="rounded-xl bg-[#F7F7F4] border border-[#E5E8E5] p-4 space-y-2.5 text-sm">
+        <div className="rounded-xl bg-[#F7F7F4] border border-[#E4E6E1] p-4 space-y-2.5 text-sm">
           <div className="flex justify-between">
             <span className="text-[#626B66]">Mã mica</span>
             <span className="font-bold text-[#252B28] tabular-nums">

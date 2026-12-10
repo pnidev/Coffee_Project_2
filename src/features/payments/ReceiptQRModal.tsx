@@ -90,7 +90,7 @@ export function ReceiptQRModal({
             <Button
               variant="primary"
               className="w-full"
-              leftIcon={<ExternalLink className="h-4 w-4" />}
+              leftIcon={<ExternalLink className="h-4 w-4" aria-hidden="true" />}
             >
               Xem phiếu đầy đủ
             </Button>
@@ -100,13 +100,13 @@ export function ReceiptQRModal({
     >
       <div className="space-y-5">
         {isJustPaid && (
-          <div className="flex items-center gap-3.5 rounded-2xl bg-[#EEF5F0] border border-[#CBE0D1] px-4 py-3.5">
+          <div className="flex items-center gap-3.5 rounded-xl bg-[#EEF5F0] border border-[#CFE0D5] px-4 py-3">
             <SuccessCheckAnimation size="md" />
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#1F4A34]">
+              <p className="text-sm font-semibold text-[#1E3B2D]">
                 Thanh toán đã được ghi nhận
               </p>
-              <p className="mt-0.5 text-xs text-[#3C5C4B]">
+              <p className="mt-0.5 text-xs text-[#3C5849]">
                 {isExtension
                   ? `Đã gia hạn ${snap.package_name} cho Mica ${snap.mica_code}`
                   : `Đã mở phiên ${snap.package_name} cho Mica ${snap.mica_code}`}
@@ -115,9 +115,9 @@ export function ReceiptQRModal({
           </div>
         )}
 
-        {/* Prominent QR Code area */}
-        <div className="flex flex-col items-center rounded-2xl bg-[#F7F7F4] border border-[#E5E8E5] p-5">
-          <div className="rounded-2xl bg-white p-3.5 border border-[#E5E8E5] shadow-xs">
+        {/* Prominent QR Code area — single clean frame, zero ghost shadow */}
+        <div className="flex flex-col items-center rounded-xl bg-[#F7F7F4] border border-[#E4E6E1] px-5 py-5">
+          <div className="rounded-lg bg-white p-3">
             {svgMarkup ? (
               <div
                 className="w-52 h-52 sm:w-56 sm:h-56 [&>svg]:w-full [&>svg]:h-full"
@@ -125,18 +125,18 @@ export function ReceiptQRModal({
                 aria-label={`Mã QR phiếu ${snap.receipt_code}`}
               />
             ) : (
-              <div className="w-52 h-52 flex items-center justify-center text-[#737B76]">
-                <QrCode className="h-10 w-10" />
+              <div className="w-52 h-52 flex items-center justify-center text-[#6C7670]">
+                <QrCode className="h-10 w-10" aria-hidden="true" />
               </div>
             )}
           </div>
-          <p className="mt-3 text-xs font-medium text-[#252B28] text-center">
+          <p className="mt-3 text-xs font-medium text-[#1E2521] text-center">
             Quét mã QR để xem & tải phiếu xác nhận (không phải QR chuyển khoản)
           </p>
         </div>
 
         {/* Receipt details */}
-        <div className="rounded-xl bg-white border border-[#E5E8E5] p-4 space-y-2.5 text-sm">
+        <div className="rounded-xl bg-white border border-[#E4E6E1] p-4 space-y-2.5 text-sm">
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#EEF0EE]">
             <div className="flex items-center gap-2.5">
               <MicaTagIcon code={snap.mica_code} state="active" size="sm" />

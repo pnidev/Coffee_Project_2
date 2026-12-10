@@ -86,7 +86,7 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
     <Modal
       open={Boolean(mica)}
       onClose={onClose}
-      title={`Gia hạn dịch vụ — Mica ${mica.mica_code}`}
+      title={`Gia hạn dịch vụ: Mica ${mica.mica_code}`}
       subtitle="Thời gian gia hạn được cộng nối tiếp vào thời điểm hết hạn hiện tại, giữ nguyên thời gian còn lại."
       preventBackdropClose={extendMutation.isPending}
       footer={
@@ -135,8 +135,8 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
 
         {/* Select extension package */}
         <div>
-          <label className="block text-sm font-semibold text-[#252B28] mb-2.5">
-            1. Chọn gói gia hạn
+          <label className="block text-sm font-semibold text-[#1E2521] mb-2">
+            Chọn gói gia hạn
           </label>
           <div className="grid grid-cols-2 gap-3">
             {(['2h', '4h'] as PackageCode[]).map((code) => {
@@ -176,8 +176,8 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
 
         {/* Payment method */}
         <div>
-          <label className="block text-sm font-semibold text-[#252B28] mb-2.5">
-            2. Phương thức thanh toán
+          <label className="block text-sm font-semibold text-[#1E2521] mb-2">
+            Phương thức thanh toán
           </label>
           <div className="grid grid-cols-2 gap-3">
             {(

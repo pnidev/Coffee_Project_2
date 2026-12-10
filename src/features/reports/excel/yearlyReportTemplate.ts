@@ -123,7 +123,7 @@ export function buildYearlyReportWorkbook(
   }
 
   const yearlyChart = renderBarChartPng({
-    title: `Xu hướng doanh thu 12 tháng — ${dataset.periodDisplayWithStatus}`,
+    title: `Xu hướng doanh thu 12 tháng (${dataset.periodDisplayWithStatus})`,
     subtitle: 'Cột xanh: Tổng tiền đã thu · Đường vàng: Doanh thu thực tế sau hoàn tiền',
     labels: dataset.monthly_series.map((_, idx) => `T${idx + 1}`),
     values: dataset.monthly_series.map((m) => m.collected_vnd),
@@ -273,9 +273,9 @@ export function buildYearlyReportWorkbook(
   writePaymentRow(26, 'Phương thức', 'Số GD' as unknown as number, 'Tỷ trọng', 'Tổng tiền' as unknown as number, {
     isHeader: true,
   });
-  const cashShare = s.total_collected_vnd > 0 ? s.cash_vnd / s.total_collected_vnd : '—';
+  const cashShare = s.total_collected_vnd > 0 ? s.cash_vnd / s.total_collected_vnd : '-';
   const transferShare =
-    s.total_collected_vnd > 0 ? s.transfer_vnd / s.total_collected_vnd : '—';
+    s.total_collected_vnd > 0 ? s.transfer_vnd / s.total_collected_vnd : '-';
 
   writePaymentRow(27, 'Tiền mặt', s.cash_count, cashShare, s.cash_vnd);
   writePaymentRow(28, 'Chuyển khoản', s.transfer_count, transferShare, s.transfer_vnd, {
@@ -285,7 +285,7 @@ export function buildYearlyReportWorkbook(
     29,
     'Tổng cộng',
     formulaVal('SUM(J27:J28)', s.total_transactions),
-    s.total_collected_vnd > 0 ? formulaVal('SUM(K27:K28)', 1) : '—',
+    s.total_collected_vnd > 0 ? formulaVal('SUM(K27:K28)', 1) : '-',
     formulaVal('SUM(L27:L28)', s.total_collected_vnd),
     { isTotal: true }
   );
@@ -356,7 +356,7 @@ export function buildYearlyReportWorkbook(
     value:
       s.extension_rate !== null
         ? formulaVal('J35/I35', s.extension_rate)
-        : '—',
+        : '-',
     numFmt: s.extension_rate !== null ? NUM_FMT.PCT : undefined,
     valueBold: true,
   });
@@ -411,7 +411,7 @@ export function buildYearlyReportWorkbook(
     valStartCol: 11,
     valEndCol: 12,
     label: 'Tỷ lệ hoàn / Tổng tiền đã thu',
-    value: s.refund_rate !== null ? s.refund_rate : '—',
+    value: s.refund_rate !== null ? s.refund_rate : '-',
     numFmt: s.refund_rate !== null ? NUM_FMT.PCT : undefined,
   });
   styleKeyValueRow(ws, {
@@ -487,7 +487,7 @@ export function buildYearlyReportWorkbook(
     cashVnd: s.cash_vnd,
     transferVnd: s.transfer_vnd,
     width: 390,
-    height: 150,
+    height: 140,
   });
   if (donutImg) {
     if (lastContentRow < 50) {
@@ -495,7 +495,7 @@ export function buildYearlyReportWorkbook(
       lastContentRow = 50;
     }
     const id = workbook.addImage({ base64: donutImg, extension: 'png' });
-    ws.addImage(id, { tl: { col: 7.05, row: 44.1 }, ext: { width: 390, height: 150 } });
+    ws.addImage(id, { tl: { col: 7.05, row: 44.06 }, ext: { width: 390, height: 140 } });
   }
 
   const footerRow = lastContentRow + 1;
@@ -503,7 +503,7 @@ export function buildYearlyReportWorkbook(
     ws,
     footerRow,
     totalCols,
-    `Cà Phê Học Bài — Yearly Business Report (${dataset.periodDisplayWithStatus}) — Đối chiếu khớp 100% với sheet Transactions & Refunds.`
+    `Cà Phê Học Bài | Yearly Business Report (${dataset.periodDisplayWithStatus}). Đối chiếu khớp 100% với sheet Transactions & Refunds.`
   );
 
   applyOverviewPrintSetup(ws, {

@@ -49,16 +49,16 @@ export function Pagination({
   const pageNumbers = getPageNumbers(safePage, totalPages);
 
   return (
-    <div className="px-4 sm:px-5 py-3.5 border-t border-[#ECECE6] bg-[#FAF9F6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="px-4 sm:px-5 py-3 border-t border-[#ECEEE9] bg-[#F7F7F4] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       {/* Left: Range count + page size selector */}
-      <div className="flex flex-wrap items-center gap-3 text-xs text-[#5E6762]">
+      <div className="flex flex-wrap items-center gap-3 text-xs text-[#5A645E]">
         <span className="tabular-nums">
           Hiển thị{' '}
-          <strong className="font-semibold text-[#1F2622]">
+          <strong className="font-semibold text-[#1E2521]">
             {startIdx}–{endIdx}
           </strong>{' '}
           trên{' '}
-          <strong className="font-semibold text-[#1F2622]">{totalItems}</strong> mục
+          <strong className="font-semibold text-[#1E2521]">{totalItems}</strong> mục
         </span>
 
         {onPageSizeChange && (
@@ -67,7 +67,8 @@ export function Pagination({
             <select
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="h-8 rounded-lg border border-[#DADED9] bg-white px-2 text-xs font-medium text-[#1F2622] focus:border-[#315C48] focus:outline-none cursor-pointer"
+              aria-label="Số mục mỗi trang"
+              className="h-8 rounded-lg border border-[#D7DBD4] bg-white px-2 text-xs font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none cursor-pointer"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -90,9 +91,9 @@ export function Pagination({
             disabled={safePage <= 1}
             onClick={() => onPageChange(safePage - 1)}
             aria-label="Trang trước"
-            className="h-8 px-2.5 rounded-lg border border-[#DADED9] bg-white text-xs font-medium text-[#252B28] hover:bg-[#F2F4F1] disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer transition-colors"
+            className="h-8 px-2.5 rounded-lg border border-[#D7DBD4] bg-white text-xs font-medium text-[#1E2521] hover:bg-[#F5F4EF] disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer transition-colors"
           >
-            <ChevronLeft className="h-3.5 w-3.5" />
+            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Trước</span>
           </button>
 
@@ -100,7 +101,8 @@ export function Pagination({
             item === 'ellipsis' ? (
               <span
                 key={`el-${idx}`}
-                className="h-8 w-7 inline-flex items-center justify-center text-xs text-[#737B76]"
+                className="h-8 w-7 inline-flex items-center justify-center text-xs text-[#6C7670]"
+                aria-hidden="true"
               >
                 …
               </span>
@@ -114,7 +116,7 @@ export function Pagination({
                   'h-8 min-w-8 px-2 rounded-lg text-xs font-semibold tabular-nums transition-colors cursor-pointer',
                   item === safePage
                     ? 'bg-[#315C48] text-white'
-                    : 'bg-white border border-[#DADED9] text-[#3E4742] hover:bg-[#F2F4F1]'
+                    : 'bg-white border border-[#D7DBD4] text-[#454E49] hover:bg-[#F5F4EF]'
                 )}
               >
                 {item}
@@ -127,10 +129,10 @@ export function Pagination({
             disabled={safePage >= totalPages}
             onClick={() => onPageChange(safePage + 1)}
             aria-label="Trang sau"
-            className="h-8 px-2.5 rounded-lg border border-[#DADED9] bg-white text-xs font-medium text-[#252B28] hover:bg-[#F2F4F1] disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer transition-colors"
+            className="h-8 px-2.5 rounded-lg border border-[#D7DBD4] bg-white text-xs font-medium text-[#1E2521] hover:bg-[#F5F4EF] disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer transition-colors"
           >
             <span className="hidden sm:inline">Sau</span>
-            <ChevronRight className="h-3.5 w-3.5" />
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </nav>
       )}

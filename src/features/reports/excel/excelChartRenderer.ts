@@ -207,15 +207,18 @@ export function renderDonutChartPng(opts: {
   const { canvas, ctx } = setup;
 
   ctx.fillStyle = COLORS.textPrimary;
-  ctx.font = 'bold 13.5px "Segoe UI", Calibri, sans-serif';
+  ctx.font = 'bold 13px "Segoe UI", Calibri, sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(opts.title, 16, 25);
+  ctx.fillText(opts.title, 16, 22);
 
   const total = opts.cashVnd + opts.transferVnd;
-  const cx = 92;
-  const cy = 122;
-  const outerR = 62;
-  const innerR = 36;
+  const contentTop = 34;
+  const contentBottom = height - 10;
+  const availH = Math.max(70, contentBottom - contentTop);
+  const cy = contentTop + availH / 2;
+  const outerR = Math.min(60, Math.floor(availH / 2 - 4));
+  const innerR = Math.round(outerR * 0.58);
+  const cx = Math.max(outerR + 20, Math.round(width * 0.25));
 
   if (total <= 0) {
     ctx.beginPath();
@@ -262,10 +265,13 @@ export function renderDonutChartPng(opts: {
     ctx.fillText(formatCompactVnd(total), cx, cy + 4);
   }
 
-  // Legend on right
+  // Legend on right — dynamically centered vertically so bottom text never clips
   const cashPct = total > 0 ? Math.round((opts.cashVnd / total) * 100) : 0;
   const transferPct = total > 0 ? 100 - cashPct : 0;
-  const lx = 176;
+  const lx = cx + outerR + 24;
+  const legendGap = Math.min(44, Math.max(36, Math.round(availH * 0.42)));
+  const y1 = Math.round(cy - legendGap / 2 + 2);
+  const y2 = Math.round(cy + legendGap / 2 + 2);
 
   const drawLegend = (y: number, color: string, label: string, vnd: number, pct: number) => {
     ctx.fillStyle = color;
@@ -276,11 +282,11 @@ export function renderDonutChartPng(opts: {
     ctx.fillText(`${label} (${pct}%)`, lx + 16, y);
     ctx.fillStyle = COLORS.textSecondary;
     ctx.font = '11px "Segoe UI", Calibri, sans-serif';
-    ctx.fillText(`${new Intl.NumberFormat('vi-VN').format(vnd)}đ`, lx + 16, y + 16);
+    ctx.fillText(`${new Intl.NumberFormat('vi-VN').format(vnd)}đ`, lx + 16, y + 15);
   };
 
-  drawLegend(96, COLORS.primary, 'Tiền mặt', opts.cashVnd, cashPct);
-  drawLegend(142, COLORS.gold, 'Chuyển khoản', opts.transferVnd, transferPct);
+  drawLegend(y1, COLORS.primary, 'Tiền mặt', opts.cashVnd, cashPct);
+  drawLegend(y2, COLORS.gold, 'Chuyển khoản', opts.transferVnd, transferPct);
 
   return canvas.toDataURL('image/png');
 }

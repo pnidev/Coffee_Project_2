@@ -246,7 +246,7 @@ export function HistoryView() {
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#ECECE6] bg-[#FAF9F6] text-xs font-semibold text-[#55605A]">
+                    <tr className="border-b border-[#ECEEE9] bg-[#F7F7F4] text-xs font-semibold text-[#5A645E]">
                       <th className="py-3.5 px-4">Mã phiên</th>
                       <th className="py-3.5 px-4">Thẻ mica</th>
                       <th className="py-3.5 px-4">Bắt đầu</th>
@@ -261,16 +261,23 @@ export function HistoryView() {
                     {pagedSessions.map((s) => (
                       <tr
                         key={s.id}
+                        tabIndex={0}
                         onClick={() => setSelectedSessionId(s.id)}
-                        className="hover:bg-[#FAF9F6] transition-colors cursor-pointer"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setSelectedSessionId(s.id);
+                          }
+                        }}
+                        className="hover:bg-[#F7F7F4] focus-visible:bg-[#F7F7F4] focus-visible:outline-2 focus-visible:outline-[#315C48] focus-visible:-outline-offset-2 transition-colors cursor-pointer"
                       >
-                        <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#1F2622]">
+                        <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#1E2521]">
                           {s.session_code}
-                          <span className="block font-sans font-normal text-[11px] text-[#626B66] mt-0.5">
+                          <span className="block font-sans font-normal text-[11px] text-[#5A645E] mt-0.5">
                             {s.tx_count} giao dịch
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-[#1F2622] tabular-nums">
+                        <td className="py-3.5 px-4 font-bold text-[#1E2521] tabular-nums">
                           Mica {s.mica_code}
                         </td>
                         <td className="py-3.5 px-4 text-xs text-[#3C4540] tabular-nums">
@@ -281,9 +288,9 @@ export function HistoryView() {
                             ? formatDateTimeHCM(s.checked_out_at)
                             : s.cancelled_at
                               ? formatDateTimeHCM(s.cancelled_at)
-                              : '—'}
+                              : '-'}
                         </td>
-                        <td className="py-3.5 px-4 text-xs font-medium text-[#1F2622] tabular-nums">
+                        <td className="py-3.5 px-4 text-xs font-medium text-[#1E2521] tabular-nums">
                           {formatDateTimeHCM(s.expires_at)}
                         </td>
                         <td className="py-3.5 px-4 text-right tabular-nums">
@@ -300,10 +307,17 @@ export function HistoryView() {
                           <StatusBadge kind={s.status} />
                         </td>
                         <td className="py-3.5 px-4 text-right">
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#315C48]">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedSessionId(s.id);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[#315C48] hover:bg-[#E9F0EA] transition-colors cursor-pointer"
+                          >
                             Xem
-                            <ChevronRight className="h-4 w-4" />
-                          </span>
+                            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -388,7 +402,7 @@ export function HistoryView() {
               <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#ECECE6] bg-[#FAF9F6] text-xs font-semibold text-[#55605A]">
+                    <tr className="border-b border-[#ECEEE9] bg-[#F7F7F4] text-xs font-semibold text-[#5A645E]">
                       <th className="py-3.5 px-4">Mã GD / Phiên</th>
                       <th className="py-3.5 px-4">Thẻ mica</th>
                       <th className="py-3.5 px-4">Loại & Gói</th>

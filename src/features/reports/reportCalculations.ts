@@ -261,7 +261,7 @@ export function buildReportDataset(params: {
       : `Dữ liệu lũy kế đến ${formatDateHCM(generatedAtIso)}`
     : null;
   const periodDisplayWithStatus = incompleteNote
-    ? `${periodLabel} — ${incompleteNote}`
+    ? `${periodLabel} (${incompleteNote})`
     : periodLabel;
 
   // 1. Hourly Series (00..23) — 24 buckets for Daily report
