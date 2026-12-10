@@ -23,6 +23,7 @@ export function StartSessionDialog({
   onClose,
   onSuccess,
 }: StartSessionDialogProps) {
+  const [cachedMica, setCachedMica] = useState<DashboardMica | null>(null);
   const [packageCode, setPackageCode] = useState<PackageCode>('2h');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
   const [idempotencyKey, setIdempotencyKey] = useState<string>('');
@@ -33,6 +34,7 @@ export function StartSessionDialog({
 
   useEffect(() => {
     if (mica) {
+      setCachedMica(mica);
       setPackageCode('2h');
       setPaymentMethod('cash');
       setIdempotencyKey(generateUuid());
@@ -40,7 +42,8 @@ export function StartSessionDialog({
     }
   }, [mica]);
 
-  if (!mica) return null;
+  const activeMica = mica ?? cachedMica;
+  if (!activeMica) return null;
 
   const selectedPkg = SERVICE_PACKAGES[packageCode];
 
@@ -48,14 +51,14 @@ export function StartSessionDialog({
     setErrorMsg(null);
     try {
       const result = await startMutation.mutateAsync({
-        mica_id: mica.mica_id,
+        mica_id: activeMica.mica_id,
         package_code: packageCode,
         payment_method: paymentMethod,
         idempotency_key: idempotencyKey || generateUuid(),
       });
       showToast({
         kind: 'success',
-        title: `Đã bắt đầu phiên cho Mica ${mica.mica_code}`,
+        title: `Đã bắt đầu phiên cho Mica ${activeMica.mica_code}`,
         description: `${selectedPkg.name}, ${formatVND(selectedPkg.price_vnd)} (${PAYMENT_METHOD_LABELS[paymentMethod]})`,
       });
       onClose();
@@ -71,7 +74,7 @@ export function StartSessionDialog({
     <Modal
       open={Boolean(mica)}
       onClose={onClose}
-      title={`Bắt đầu phiên: Mica ${mica.mica_code}`}
+      title={`Bắt đầu phiên: Mica ${activeMica.mica_code}`}
       preventBackdropClose={startMutation.isPending}
       footer={
         <>
@@ -172,7 +175,7 @@ export function StartSessionDialog({
         <div className="rounded-xl bg-[#F7F7F4] border border-[#E4E6E1] px-4 py-3.5 flex items-center justify-between gap-4">
           <div className="space-y-0.5 text-sm">
             <div className="font-semibold text-[#1F2622]">
-              Mica {mica.mica_code} ({selectedPkg.name})
+              Mica {activeMica.mica_code} ({selectedPkg.name})
             </div>
             <div className="text-xs text-[#5E6762]">
               Thanh toán bằng {PAYMENT_METHOD_LABELS[paymentMethod]}

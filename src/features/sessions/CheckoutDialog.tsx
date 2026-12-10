@@ -1,44 +1,87 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { DashboardMica } from '@/types/database';
 import { SERVICE_PACKAGES } from '@/lib/mock/store';
-import { formatDateTimeHCM, formatDuration, formatTimeHCM } from '@/lib/time';
+import {
+  formatDateTimeHCM,
+  formatDuration,
+  formatRemainingLabel,
+  formatTimeHCM,
+} from '@/lib/time';
 import { useCheckoutSessionMutation, useLiveNow } from '@/features/micas/hooks';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { useToast } from '@/components/ui/ToastProvider';
+import { SuccessCheckAnimation } from '@/components/ui/SuccessCheckAnimation';
 
 interface CheckoutDialogProps {
   mica: DashboardMica | null;
   onClose: () => void;
 }
 
+type CheckoutStep = 'confirm' | 'success';
+
+const SUCCESS_AUTO_CLOSE_MS = 1450;
+
 export function CheckoutDialog({ mica, onClose }: CheckoutDialogProps) {
+  const [cachedMica, setCachedMica] = useState<DashboardMica | null>(null);
+  const [step, setStep] = useState<CheckoutStep>('confirm');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const autoCloseTimerRef = useRef<number | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   const nowMs = useLiveNow(1000);
   const checkoutMutation = useCheckoutSessionMutation();
-  const { showToast } = useToast();
 
-  if (!mica || !mica.active_session) return null;
+  // Keep snapshot cached so modal exit fade never flickers
+  useEffect(() => {
+    if (mica && mica.active_session) {
+      setCachedMica(mica);
+      setStep('confirm');
+      setErrorMsg(null);
+    }
+  }, [mica]);
 
-  const session = mica.active_session;
+  useEffect(() => {
+    if (!mica && autoCloseTimerRef.current !== null) {
+      window.clearTimeout(autoCloseTimerRef.current);
+      autoCloseTimerRef.current = null;
+    }
+    return () => {
+      if (autoCloseTimerRef.current !== null) {
+        window.clearTimeout(autoCloseTimerRef.current);
+        autoCloseTimerRef.current = null;
+      }
+    };
+  }, [mica]);
+
+  const activeMica = mica?.active_session ? mica : cachedMica;
+  const session = activeMica?.active_session;
+
+  if (!activeMica || !session) return null;
+
   const pkg = SERVICE_PACKAGES[session.current_package_code];
   const elapsedMs = Math.max(0, nowMs - Date.parse(session.started_at));
+  const remainingMs = Math.max(0, Date.parse(session.expires_at) - nowMs);
+  const hasRemainingTime = remainingMs > 60_000;
 
-  const handleConfirm = async () => {
+  const handleConfirmCheckout = async () => {
     setErrorMsg(null);
     try {
       await checkoutMutation.mutateAsync({ session_id: session.id });
-      showToast({
-        kind: 'success',
-        title: `Đã checkout Mica ${mica.mica_code}`,
-        description: 'Phiên sử dụng đã kết thúc và thẻ mica đã trở về trạng thái trống.',
-      });
-      onClose();
+      setStep('success');
+      autoCloseTimerRef.current = window.setTimeout(() => {
+        autoCloseTimerRef.current = null;
+        onCloseRef.current();
+      }, SUCCESS_AUTO_CLOSE_MS);
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : 'Không thể checkout phiên. Vui lòng thử lại.'
+        err instanceof Error
+          ? err.message
+          : 'Không thể checkout phiên. Vui lòng thử lại.'
       );
     }
   };
@@ -47,76 +90,139 @@ export function CheckoutDialog({ mica, onClose }: CheckoutDialogProps) {
     <Modal
       open={Boolean(mica)}
       onClose={onClose}
-      title={`Checkout: Mica ${mica.mica_code}`}
-      subtitle="Xác nhận kết thúc phiên sử dụng cho khách."
+      title={
+        step === 'success'
+          ? `Đã checkout Mica ${activeMica.mica_code}`
+          : `Checkout: Mica ${activeMica.mica_code}`
+      }
+      subtitle={
+        step === 'success'
+          ? undefined
+          : 'Xác nhận kết thúc phiên sử dụng cho khách.'
+      }
+      hideHeader={step === 'success'}
       maxWidthClass="sm:max-w-md"
       preventBackdropClose={checkoutMutation.isPending}
       footer={
-        <>
-          <Button
-            variant="secondary"
-            onClick={onClose}
-            disabled={checkoutMutation.isPending}
-            className="w-full sm:w-auto"
-          >
-            Hủy thao tác
-          </Button>
-          <Button
-            variant="primary"
-            onClick={handleConfirm}
-            loading={checkoutMutation.isPending}
-            className="w-full sm:w-auto"
-          >
-            Xác nhận checkout
-          </Button>
-        </>
+        step === 'success' ? undefined : (
+          <>
+            <Button
+              variant="secondary"
+              onClick={onClose}
+              disabled={checkoutMutation.isPending}
+              className="w-full sm:w-auto"
+            >
+              Hủy thao tác
+            </Button>
+            <Button
+              variant="primary"
+              onClick={handleConfirmCheckout}
+              loading={checkoutMutation.isPending}
+              className="w-full sm:w-auto"
+            >
+              Xác nhận checkout
+            </Button>
+          </>
+        )
       }
     >
-      <div className="space-y-4">
-        <div className="rounded-xl bg-[#F7F7F4] border border-[#E4E6E1] p-4 space-y-2.5 text-sm">
-          <div className="flex justify-between">
-            <span className="text-[#626B66]">Mã mica</span>
-            <span className="font-bold text-[#252B28] tabular-nums">
-              Mica {mica.mica_code}
-            </span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-[#626B66]">Gói dịch vụ</span>
-            <span className="font-semibold text-[#252B28]">{pkg.name}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-[#626B66]">Thời điểm bắt đầu</span>
-            <span className="font-medium text-[#252B28] tabular-nums">
-              {formatDateTimeHCM(session.started_at)}
-            </span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-[#626B66]">Thời điểm hết hạn</span>
-            <span className="font-medium text-[#252B28] tabular-nums">
-              {formatTimeHCM(session.expires_at)}
-            </span>
-          </div>
-          <div className="pt-2 border-t border-[#E2E6E2] flex justify-between items-baseline">
-            <span className="text-[#626B66]">Thời gian đã sử dụng</span>
-            <span className="font-mono text-base font-bold text-[#315C48] tabular-nums">
-              {formatDuration(elapsedMs)}
-            </span>
-          </div>
-        </div>
-
-        <p className="text-xs text-[#626B66] leading-relaxed">
-          Checkout chỉ kết thúc phiên và trả thẻ về trạng thái trống, không phát sinh thanh toán mới.
-        </p>
-
-        {errorMsg && (
-          <div
-            role="alert"
-            className="rounded-xl bg-[#FDECEC] border border-[#F5C2C2] px-4 py-3 text-sm text-[#B42828]"
+      <AnimatePresence mode="wait" initial={false}>
+        {step === 'confirm' ? (
+          <motion.div
+            key="checkout-confirm"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-4"
           >
-            {errorMsg}
-          </div>
+            <div className="rounded-xl bg-[#F7F7F4] border border-[#E4E6E1] p-4 space-y-2.5 text-sm">
+              <div className="flex justify-between">
+                <span className="text-[#626B66]">Mã mica</span>
+                <span className="font-bold text-[#252B28] tabular-nums">
+                  Mica {activeMica.mica_code}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#626B66]">Gói dịch vụ</span>
+                <span className="font-semibold text-[#252B28]">{pkg.name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#626B66]">Thời điểm bắt đầu</span>
+                <span className="font-medium text-[#252B28] tabular-nums">
+                  {formatDateTimeHCM(session.started_at)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#626B66]">Thời điểm hết hạn</span>
+                <span className="font-medium text-[#252B28] tabular-nums">
+                  {formatTimeHCM(session.expires_at)}
+                </span>
+              </div>
+              <div className="pt-2 border-t border-[#E2E6E2] flex justify-between items-baseline">
+                <span className="text-[#626B66]">Thời gian đã sử dụng</span>
+                <span className="font-mono text-base font-bold text-[#315C48] tabular-nums">
+                  {formatDuration(elapsedMs)}
+                </span>
+              </div>
+              {hasRemainingTime && (
+                <div className="flex justify-between items-baseline text-xs pt-0.5">
+                  <span className="text-[#626B66]">Thời gian còn lại</span>
+                  <span className="font-semibold text-[#9A5008] tabular-nums">
+                    {formatRemainingLabel(remainingMs)}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <p className="text-xs text-[#626B66] leading-relaxed">
+              Vui lòng kiểm tra kỹ mã mica và thông tin phiên trước khi xác nhận. Sau khi checkout, phiên sẽ kết thúc ngay, thẻ trở về trạng thái trống và không phát sinh thanh toán mới.
+            </p>
+
+            {errorMsg && (
+              <div
+                role="alert"
+                className="rounded-xl bg-[#FDECEC] border border-[#F5C2C2] px-4 py-3 text-sm text-[#B42828]"
+              >
+                {errorMsg}
+              </div>
+            )}
+          </motion.div>
+        ) : (
+          <motion.div
+            key="checkout-success"
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.97 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="py-5 px-2 flex flex-col items-center text-center"
+            role="status"
+            aria-live="polite"
+          >
+            <SuccessCheckAnimation size="lg" />
+
+            <h3 className="mt-4 text-lg font-semibold tracking-tight text-[#1E2521]">
+              Đã checkout Mica {activeMica.mica_code}
+            </h3>
+            <p className="mt-1 text-sm text-[#5A645E] max-w-[300px] leading-relaxed">
+              Phiên sử dụng đã kết thúc và thẻ mica đã trở về trạng thái trống.
+            </p>
+
+            <div className="mt-6 h-1 w-28 rounded-full bg-[#E6EBE7] overflow-hidden">
+              <motion.div
+                initial={{ scaleX: 1 }}
+                animate={{ scaleX: 0 }}
+                transition={{
+                  duration: SUCCESS_AUTO_CLOSE_MS / 1000,
+                  ease: 'linear',
+                }}
+                style={{ transformOrigin: 'left center' }}
+                className="h-full w-full bg-[#315C48]"
+              />
+            </div>
+          </motion.div>
         )}
-      </div>
+      </AnimatePresence>
     </Modal>
   );
 }

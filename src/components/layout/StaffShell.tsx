@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BarChart3,
-  Coffee,
   History,
   LayoutGrid,
   LogOut,
@@ -27,14 +26,27 @@ const NAV_ITEMS = [
   { href: '/reports', label: 'Báo cáo', icon: BarChart3 },
 ];
 
+const NAV_ITEM_HEIGHT = 48; // h-12
+const NAV_ITEM_GAP = 8; // gap-2
+const NAV_SLOT_STEP = NAV_ITEM_HEIGHT + NAV_ITEM_GAP;
+
 export function StaffShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { showToast } = useToast();
 
-  const currentNav =
-    NAV_ITEMS.find((item) => pathname?.startsWith(item.href)) ?? NAV_ITEMS[0];
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
+
+  const effectiveHref = pendingHref ?? pathname ?? '/dashboard';
+  const activeIndex = Math.max(
+    0,
+    NAV_ITEMS.findIndex((item) => effectiveHref.startsWith(item.href))
+  );
+  const currentNav = NAV_ITEMS[activeIndex] ?? NAV_ITEMS[0];
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -65,80 +77,150 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
   };
 
   const renderSidebarContent = (isMobile: boolean, onNavigate?: () => void) => (
-    <div className="flex flex-col h-full bg-white lg:rounded-xl lg:border lg:border-[#E4E6E1]">
-      {/* Brand Lockup */}
-      <div className="px-4 pt-5 pb-4 border-b border-[#EFEFE9]">
+    <div className="flex flex-col h-full bg-[#244736] text-white">
+      {/* Brand Wordmark — clean typography without icon */}
+      <div className="px-6 pt-7 pb-5 border-b border-white/10">
         <Link
           href="/dashboard"
-          onClick={onNavigate}
-          className="flex items-center gap-3 group rounded-lg"
+          onClick={() => {
+            setPendingHref('/dashboard');
+            onNavigate?.();
+          }}
+          className="block rounded-lg"
         >
-          <div className="h-9 w-9 rounded-lg bg-[#315C48] text-white flex items-center justify-center group-hover:bg-[#274A39] transition-colors shrink-0">
-            <Coffee className="h-[18px] w-[18px]" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <span className="block font-display text-[19px] font-semibold tracking-[-0.01em] text-[#1E2521] leading-tight">
-              Cà Phê Học Bài
-            </span>
-            <span className="block text-[11px] font-medium text-[#6C7670] mt-0.5">
-              Vận hành quầy
-            </span>
-          </div>
+          <span className="block font-display text-[21px] font-semibold tracking-[-0.01em] text-white leading-tight truncate">
+            Cà Phê Học Bài
+          </span>
+          <span className="block text-[11px] font-medium text-[#B3C8BC] mt-1">
+            Vận hành quầy
+          </span>
         </Link>
       </div>
 
-      {/* Primary Navigation */}
-      <nav aria-label="Điều hướng chính" className="flex-1 px-2.5 py-3 space-y-1">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isActive = pathname?.startsWith(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive ? 'page' : undefined}
-              onClick={onNavigate}
-              className={cn(
-                'relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium transition-colors',
-                isActive
-                  ? 'text-white'
-                  : 'text-[#4C5550] hover:bg-[#F5F4EF] hover:text-[#1E2521]'
-              )}
+      {/* Primary Navigation: Smooth GPU translateY concave active tab on Desktop */}
+      <nav
+        aria-label="Điều hướng chính"
+        className={cn('flex-1 py-6', isMobile ? 'px-3' : 'pl-4 pr-0')}
+      >
+        <div className="relative flex flex-col gap-2">
+          {/* Persistent sliding active indicator — glides smoothly via transform without remounting */}
+          {isMobile ? (
+            <motion.div
+              aria-hidden="true"
+              initial={false}
+              animate={{ y: activeIndex * NAV_SLOT_STEP }}
+              transition={{
+                type: 'spring',
+                stiffness: 380,
+                damping: 32,
+                mass: 0.85,
+              }}
+              className="pointer-events-none absolute top-0 inset-x-0 h-12 rounded-xl bg-[#ECEAE2] will-change-transform"
+            />
+          ) : (
+            <motion.div
+              aria-hidden="true"
+              initial={false}
+              animate={{ y: activeIndex * NAV_SLOT_STEP }}
+              transition={{
+                type: 'spring',
+                stiffness: 380,
+                damping: 32,
+                mass: 0.85,
+              }}
+              className="pointer-events-none absolute top-0 left-0 -right-px h-12 rounded-l-full bg-[#ECEAE2] will-change-transform"
             >
-              {isActive && (
-                <motion.span
-                  layoutId={isMobile ? 'mobile-nav-pill' : 'desktop-nav-pill'}
-                  transition={{ type: 'spring', stiffness: 460, damping: 38 }}
-                  className="absolute inset-0 rounded-lg bg-[#315C48]"
+              {/* Top-right concave fillet seamlessly joining the #ECEAE2 canvas */}
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                className="absolute -top-[19px] right-0 h-5 w-5"
+              >
+                <path
+                  d="M20 0 L20 20 L0 20 A20 20 0 0 0 20 0 Z"
+                  fill="#ECEAE2"
                 />
-              )}
-              <Icon
-                aria-hidden="true"
+              </svg>
+              {/* Bottom-right concave fillet */}
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                className="absolute -bottom-[19px] right-0 h-5 w-5"
+              >
+                <path
+                  d="M20 20 L20 0 L0 0 A20 20 0 0 1 20 20 Z"
+                  fill="#ECEAE2"
+                />
+              </svg>
+            </motion.div>
+          )}
+
+          {NAV_ITEMS.map((item, idx) => {
+            const Icon = item.icon;
+            const isActive = idx === activeIndex;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => {
+                  setPendingHref(item.href);
+                  onNavigate?.();
+                }}
                 className={cn(
-                  'relative z-10 h-[17px] w-[17px] shrink-0',
-                  isActive ? 'text-white' : 'text-[#747E78]'
+                  'group relative z-10 flex h-12 items-center gap-3.5 text-[14px] transition-colors duration-200',
+                  isMobile ? 'rounded-xl px-4' : 'rounded-l-full pl-5 pr-6',
+                  isActive
+                    ? 'text-[#111312] font-semibold'
+                    : 'text-white/90 font-medium hover:text-white'
                 )}
-              />
-              <span className="relative z-10">{item.label}</span>
-            </Link>
-          );
-        })}
+              >
+                {!isActive && (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'pointer-events-none absolute inset-y-0.5 bg-white/0 group-hover:bg-white/[0.08] transition-colors duration-200',
+                      isMobile ? 'inset-x-0 rounded-xl' : 'left-0 right-3 rounded-full'
+                    )}
+                  />
+                )}
+                <Icon
+                  aria-hidden="true"
+                  className={cn(
+                    'relative z-10 h-[18px] w-[18px] shrink-0 transition-colors duration-200',
+                    isActive
+                      ? 'text-[#244736]'
+                      : 'text-[#E5B863] group-hover:text-[#F4D28A]'
+                  )}
+                />
+                <span className="relative z-10">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
       </nav>
 
       {/* Bottom Utility Actions */}
-      <div className="px-2.5 py-3 border-t border-[#EFEFE9] space-y-1">
+      <div className="px-3.5 py-4 border-t border-white/10 space-y-1">
         <button
           type="button"
           onClick={handleResetDemo}
-          className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[#66706A] hover:bg-[#F5F4EF] hover:text-[#1E2521] transition-colors cursor-pointer"
+          className="group w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-white/80 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer"
         >
-          <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <RotateCcw
+            className="h-3.5 w-3.5 shrink-0 text-[#E5B863] group-hover:text-[#F4D28A] transition-colors"
+            aria-hidden="true"
+          />
           <span>Đặt lại dữ liệu mẫu</span>
         </button>
         <button
           type="button"
           onClick={handleLockCounter}
-          className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[#8E3535] hover:bg-[#FDF0F0] hover:text-[#B42E2E] transition-colors cursor-pointer"
+          className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[#F4B8B8] hover:bg-[#B83232]/25 hover:text-white transition-colors cursor-pointer"
         >
           <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Khóa quầy / Đăng xuất</span>
@@ -148,15 +230,16 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-[#F5F4EF] flex">
+    <div className="min-h-screen bg-[#ECEAE2] lg:bg-[#244736] flex">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-lg focus:bg-[#315C48] focus:px-3.5 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-lg focus:bg-[#244736] focus:px-3.5 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
       >
         Chuyển đến nội dung chính
       </a>
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-[244px] shrink-0 p-3 pr-0 sticky top-0 h-screen">
+
+      {/* Flush Full-Height Deep Forest Green Desktop Sidebar */}
+      <aside className="hidden lg:block w-[244px] shrink-0 sticky top-0 h-screen">
         {renderSidebarContent(false)}
       </aside>
 
@@ -169,7 +252,7 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="fixed inset-0 z-50 lg:hidden flex bg-[#18211C]/40"
+            className="fixed inset-0 z-50 lg:hidden flex bg-[#111B16]/50"
             onMouseDown={(e) => {
               if (e.target === e.currentTarget) setMobileMenuOpen(false);
             }}
@@ -186,7 +269,7 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Đóng menu"
-                className="absolute top-3.5 right-3 z-10 h-9 w-9 rounded-lg inline-flex items-center justify-center text-[#5A645E] hover:bg-[#F5F4EF] cursor-pointer"
+                className="absolute top-4 right-3 z-10 h-9 w-9 rounded-lg inline-flex items-center justify-center text-[#E5B863] hover:bg-white/10 hover:text-[#F4D28A] cursor-pointer"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -196,34 +279,43 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
         )}
       </AnimatePresence>
 
-      {/* Main Content */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      {/* Main Content Framed Inside Rounded Canvas */}
+      <div className="flex-1 min-w-0 flex flex-col lg:py-3 lg:pr-3">
         {/* Mobile Header */}
-        <header className="lg:hidden sticky top-0 z-30 h-14 bg-white border-b border-[#E4E6E1] px-4 flex items-center justify-between gap-3">
+        <header className="lg:hidden sticky top-0 z-30 h-14 bg-[#244736] text-white px-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Mở menu điều hướng"
-              className="h-9 w-9 -ml-1.5 inline-flex items-center justify-center rounded-lg text-[#1E2521] hover:bg-[#F5F4EF] cursor-pointer shrink-0"
+              className="h-9 w-9 -ml-1.5 inline-flex items-center justify-center rounded-lg text-[#E5B863] hover:bg-white/10 cursor-pointer shrink-0"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
-            <span className="font-semibold text-[15px] text-[#1E2521] truncate">
+            <span className="font-semibold text-[15px] text-white truncate">
               {currentNav.label}
             </span>
           </div>
-          <span className="font-display text-sm font-semibold text-[#315C48] shrink-0">
+          <span className="font-display text-sm font-semibold text-white shrink-0">
             Cà Phê Học Bài
           </span>
         </header>
 
-        <main
-          id="main-content"
-          className="flex-1 w-full max-w-[1400px] mx-auto px-4 py-6 sm:px-6 lg:px-8 lg:py-7"
-        >
-          {children}
-        </main>
+        <div className="flex-1 bg-[#ECEAE2] lg:rounded-[26px] flex flex-col">
+          <main
+            id="main-content"
+            className="flex-1 w-full max-w-[1400px] mx-auto px-4 py-6 sm:px-6 lg:px-8 lg:py-7"
+          >
+            <motion.div
+              key={pathname}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {children}
+            </motion.div>
+          </main>
+        </div>
       </div>
     </div>
   );

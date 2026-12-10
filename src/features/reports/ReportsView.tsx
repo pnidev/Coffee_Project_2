@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { motion } from 'motion/react';
 import { Calendar, FileSpreadsheet, QrCode, Search } from 'lucide-react';
 import { Receipt } from '@/types/database';
 import {
@@ -538,10 +539,21 @@ export function ReportsView() {
                             : `${Math.round(val / 1000)}k`}
                         </span>
                       )}
-                      <div
-                        style={{ height: `${heightPx}px` }}
+                      <motion.div
+                        key={`${dataset.periodLabel}-${row.key}`}
+                        initial={{ scaleY: 0 }}
+                        animate={{ scaleY: 1 }}
+                        transition={{
+                          duration: 0.28,
+                          delay: Math.min(idx * 0.012, 0.16),
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        style={{
+                          height: `${heightPx}px`,
+                          transformOrigin: 'bottom',
+                        }}
                         className={cn(
-                          'w-full max-w-[34px] rounded-t-md transition-colors',
+                          'w-full max-w-[34px] rounded-t-md transition-colors duration-150',
                           val > 0
                             ? isSelected
                               ? 'bg-[#1E3F30]'
@@ -588,11 +600,11 @@ export function ReportsView() {
                     <>
                       <div
                         style={{ width: `${cashPct}%` }}
-                        className="h-full bg-[#315C48]"
+                        className="h-full bg-[#315C48] transition-[width] duration-300 ease-out"
                       />
                       <div
                         style={{ width: `${transferPct}%` }}
-                        className="h-full bg-[#D99A42]"
+                        className="h-full bg-[#D99A42] transition-[width] duration-300 ease-out"
                       />
                     </>
                   )}

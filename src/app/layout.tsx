@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#F5F4EF',
+  themeColor: '#244736',
 };
 
 export default function RootLayout({
@@ -46,7 +46,7 @@ export default function RootLayout({
       lang="vi"
       className={`${plusJakartaSans.variable} ${newsreader.variable} ${jetBrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-[#F5F4EF] text-[#1E2521] antialiased">
+      <body className="min-h-screen bg-[#ECEAE2] text-[#1E2521] antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>

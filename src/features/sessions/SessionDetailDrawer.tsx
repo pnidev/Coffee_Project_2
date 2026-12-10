@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
   Clock,
@@ -44,10 +44,19 @@ export function SessionDetailDrawer({
   onQuickCheckout,
   onQuickCancel,
 }: SessionDetailDrawerProps) {
-  const { data: detail, isLoading } = useSessionDetail(sessionId);
+  const [cachedSessionId, setCachedSessionId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (sessionId) {
+      setCachedSessionId(sessionId);
+    }
+  }, [sessionId]);
+
+  const activeSessionId = sessionId ?? cachedSessionId;
+  const { data: detail, isLoading } = useSessionDetail(activeSessionId);
   const nowMs = useLiveNow(1000);
 
-  if (!sessionId) return null;
+  if (!activeSessionId) return null;
 
   const session = detail?.session;
   const isActive = session?.status === 'active';

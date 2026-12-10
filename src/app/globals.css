@@ -3,7 +3,7 @@
 
 :root {
   /* Cà Phê Học Bài — Unified Warm-Paper & Forest-Green Design Tokens */
-  --background: #F5F4EF;
+  --background: #ECEAE2;
   --foreground: #1E2521;
   --card: #FFFFFF;
   --card-foreground: #1E2521;
@@ -13,14 +13,14 @@
   --primary-foreground: #FFFFFF;
   --secondary: #E9F0EA;
   --secondary-foreground: #274A39;
-  --muted: #F7F7F4;
-  --muted-foreground: #5A645E;
+  --muted: #F5F4EE;
+  --muted-foreground: #56605A;
   --accent: #E9F0EA;
   --accent-foreground: #1E2521;
   --destructive: #B83232;
   --destructive-foreground: #FFFFFF;
-  --border: #E4E6E1;
-  --input: #D7DBD4;
+  --border: #DCDCD3;
+  --input: #CFD3CB;
   --ring: #315C48;
   --radius: 0.75rem;
 }
@@ -30,12 +30,12 @@
   --color-brand-primary: #315C48;
   --color-brand-hover: #274A39;
   --color-brand-light: #E9F0EA;
-  --color-bg-canvas: #F5F4EF;
-  --color-bg-cream: #F7F7F4;
+  --color-bg-canvas: #ECEAE2;
+  --color-bg-cream: #F5F4EE;
   --color-surface-white: #FFFFFF;
   --color-text-primary: #1E2521;
-  --color-text-secondary: #5A645E;
-  --color-border-light: #E4E6E1;
+  --color-text-secondary: #56605A;
+  --color-border-light: #DCDCD3;
   --color-accent-gold: #D99A42;
 
   /* shadcn/ui & Origin UI mapped tokens */
@@ -72,7 +72,7 @@
 @layer base {
   html,
   body {
-    background-color: #F5F4EF;
+    background-color: #ECEAE2;
     color: #1E2521;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -105,13 +105,18 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto !important;
+    }
+
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
+      /* Keep short opacity/color feedback legible while disabling spatial movement */
+      transition-property: color, background-color, border-color, opacity !important;
+      transition-duration: 120ms !important;
     }
   }
 }

@@ -1,21 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#315C48" />
+  <rect width="32" height="32" rx="8" fill="#244736" />
   <path
-    d="M8.5 13.5h11v6.2a4.8 4.8 0 0 1-4.8 4.8h-1.4a4.8 4.8 0 0 1-4.8-4.8v-6.2Z"
+    d="M11.6 9.1C10.6 7.8 12.6 6.6 11.6 5.1"
+    stroke="#F5DC9B"
+    stroke-width="1.9"
+    stroke-linecap="round"
+  />
+  <path
+    d="M16.4 9.1C15.4 7.8 17.4 6.6 16.4 5.1"
+    stroke="#F5DC9B"
+    stroke-width="1.9"
+    stroke-linecap="round"
+  />
+  <path
+    d="M6.5 12.6C6.5 12 7 11.5 7.6 11.5H20.4C21 11.5 21.5 12 21.5 12.6V17.1C21.5 21.1 18.4 23.6 14 23.6C9.6 23.6 6.5 21.1 6.5 17.1V12.6Z"
+    fill="#E5B863"
+  />
+  <path
+    d="M21.2 13.8H23.5C25.5 13.8 26.9 15.1 26.9 16.9C26.9 18.7 25.5 20 23.5 20H20.8"
+    stroke="#E5B863"
+    stroke-width="2.3"
+    stroke-linecap="round"
+  />
+  <path
+    d="M4.5 25.9C7.6 25 11 25.4 14 27.3C17 25.4 20.4 25 23.5 25.9"
     stroke="#FFFFFF"
-    stroke-width="2"
+    stroke-opacity="0.92"
+    stroke-width="2.1"
+    stroke-linecap="round"
     stroke-linejoin="round"
-  />
-  <path
-    d="M19.5 14.5h1.8a2.7 2.7 0 0 1 0 5.4h-1.8"
-    stroke="#FFFFFF"
-    stroke-width="2"
-    stroke-linecap="round"
-  />
-  <path
-    d="M11.5 9.2v1.6M15.5 8.5v2.3"
-    stroke="#EBD6A7"
-    stroke-width="1.8"
-    stroke-linecap="round"
   />
 </svg>

@@ -24,6 +24,7 @@ interface ExtendDialogProps {
 }
 
 export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
+  const [cachedMica, setCachedMica] = useState<DashboardMica | null>(null);
   const [packageCode, setPackageCode] = useState<PackageCode>('2h');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
   const [idempotencyKey, setIdempotencyKey] = useState<string>('');
@@ -34,7 +35,8 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
   const { showToast } = useToast();
 
   useEffect(() => {
-    if (mica) {
+    if (mica && mica.active_session) {
+      setCachedMica(mica);
       setPackageCode('2h');
       setPaymentMethod('cash');
       setIdempotencyKey(generateUuid());
@@ -42,9 +44,10 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
     }
   }, [mica]);
 
-  if (!mica || !mica.active_session) return null;
+  const activeMica = mica?.active_session ? mica : cachedMica;
+  const session = activeMica?.active_session;
+  if (!activeMica || !session) return null;
 
-  const session = mica.active_session;
   const currentPkg = SERVICE_PACKAGES[session.current_package_code];
   const extPkg = SERVICE_PACKAGES[packageCode];
 
@@ -70,7 +73,7 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
       });
       showToast({
         kind: 'success',
-        title: `Đã gia hạn cho Mica ${mica.mica_code}`,
+        title: `Đã gia hạn cho Mica ${activeMica.mica_code}`,
         description: `Hết hạn mới: ${formatTimeHCM(result.session.expires_at)} (${formatVND(extPkg.price_vnd)})`,
       });
       onClose();
@@ -86,7 +89,7 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
     <Modal
       open={Boolean(mica)}
       onClose={onClose}
-      title={`Gia hạn dịch vụ: Mica ${mica.mica_code}`}
+      title={`Gia hạn dịch vụ: Mica ${activeMica.mica_code}`}
       subtitle="Thời gian gia hạn được cộng nối tiếp vào thời điểm hết hạn hiện tại, giữ nguyên thời gian còn lại."
       preventBackdropClose={extendMutation.isPending}
       footer={
@@ -215,7 +218,7 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
           <div className="flex justify-between">
             <span className="text-[#626B66]">Thẻ mica</span>
             <span className="font-semibold text-[#252B28] tabular-nums">
-              Mica {mica.mica_code}
+              Mica {activeMica.mica_code}
             </span>
           </div>
           <div className="flex justify-between">

@@ -7,7 +7,7 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315C48]',
+  'inline-flex items-center justify-center whitespace-nowrap font-medium transition-[color,background-color,border-color,transform,opacity] duration-150 ease-out active:scale-[0.98] disabled:active:scale-100 cursor-pointer disabled:cursor-not-allowed select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315C48]',
   {
     variants: {
       variant: {

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { motion, useAnimationControls } from 'motion/react';
 import { Eye, EyeOff } from 'lucide-react';
 import {
   loginWithStaffPasscode,
@@ -23,6 +24,14 @@ export function StaffLoginScreen({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const shakeControls = useAnimationControls();
+
+  const triggerShake = () => {
+    void shakeControls.start({
+      x: [0, -7, 7, -5, 5, -2, 0],
+      transition: { duration: 0.32, ease: 'easeInOut' },
+    });
+  };
 
   useEffect(() => {
     const id = window.requestAnimationFrame(() => {
@@ -139,6 +148,7 @@ export function StaffLoginScreen({
     if (filledCount < PASSCODE_LENGTH) {
       const firstEmpty = chars.findIndex((c) => !c);
       setErrorMsg(`Vui lòng nhập đủ ${PASSCODE_LENGTH} ký tự mã truy cập.`);
+      triggerShake();
       if (firstEmpty >= 0) focusSlot(firstEmpty);
       return;
     }
@@ -148,6 +158,7 @@ export function StaffLoginScreen({
     if (!result.ok) {
       setSubmitting(false);
       setErrorMsg(result.error);
+      triggerShake();
       focusSlot(PASSCODE_LENGTH - 1);
       return;
     }
@@ -286,14 +297,17 @@ export function StaffLoginScreen({
                   </div>
 
                   {/* Full-width 4 + 4 PIN grid flush with CTA button */}
-                  <div className="grid grid-cols-[repeat(4,minmax(0,1fr))_10px_repeat(4,minmax(0,1fr))] items-center gap-1.5">
+                  <motion.div
+                    animate={shakeControls}
+                    className="grid grid-cols-[repeat(4,minmax(0,1fr))_10px_repeat(4,minmax(0,1fr))] items-center gap-1.5"
+                  >
                     {[0, 1, 2, 3].map(renderPinSlot)}
                     <span
                       className="h-0.5 w-2.5 mx-auto rounded-full bg-[#C7CEC8]"
                       aria-hidden="true"
                     />
                     {[4, 5, 6, 7].map(renderPinSlot)}
-                  </div>
+                  </motion.div>
 
                   {errorMsg && (
                     <p

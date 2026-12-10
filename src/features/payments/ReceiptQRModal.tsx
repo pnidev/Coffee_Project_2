@@ -25,13 +25,12 @@ export function ReceiptQRModal({
   isJustPaid = false,
   onClose,
 }: ReceiptQRModalProps) {
+  const [cachedReceipt, setCachedReceipt] = useState<Receipt | null>(null);
   const [svgMarkup, setSvgMarkup] = useState<string>('');
 
   useEffect(() => {
-    if (!receipt) {
-      setSvgMarkup('');
-      return;
-    }
+    if (!receipt) return;
+    setCachedReceipt(receipt);
 
     const origin =
       typeof window !== 'undefined' ? window.location.origin : 'https://coffeetime.vn';
@@ -60,9 +59,10 @@ export function ReceiptQRModal({
     };
   }, [receipt]);
 
-  if (!receipt) return null;
+  const activeReceipt = receipt ?? cachedReceipt;
+  if (!activeReceipt) return null;
 
-  const snap = receipt.snapshot;
+  const snap = activeReceipt.snapshot;
   const isExtension = snap.transaction_type === 'extension';
 
   return (
@@ -82,7 +82,7 @@ export function ReceiptQRModal({
             Đóng
           </Button>
           <Link
-            href={`/r/${receipt.access_token}`}
+            href={`/r/${activeReceipt.access_token}`}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full sm:w-auto"
