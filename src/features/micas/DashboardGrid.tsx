@@ -109,7 +109,7 @@ export function DashboardGrid() {
     <div className="space-y-6">
       {/* Page Header */}
       <div>
-        <h1 className="font-display text-[28px] font-semibold tracking-[-0.02em] text-[#1E2521] leading-tight">
+        <h1 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.02em] text-[#1E2521] leading-tight">
           Quản lý thẻ mica
         </h1>
         <p className="mt-1 text-sm text-[#5A645E]">

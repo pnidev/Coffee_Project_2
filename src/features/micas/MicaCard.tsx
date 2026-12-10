@@ -34,10 +34,10 @@ export function MicaCard({
 }: MicaCardProps) {
   const session = mica.active_session;
 
-  // --- AVAILABLE CARD: calm warm surface, single-line label, crisp bordered button ---
+  // --- AVAILABLE CARD: quiet warm neutral so occupied & warning cards stand out immediately ---
   if (!session) {
     return (
-      <div className="group rounded-xl bg-[#F7F6F1] hover:bg-white border border-[#DAD9D0] hover:border-[#AEC4B6] p-4 transition-colors flex flex-col justify-between min-h-[196px]">
+      <div className="group rounded-xl bg-[#F6F5F0] hover:bg-white border border-[#DDDBD2] hover:border-[#BFC4BD] p-4 transition-colors duration-150 flex flex-col justify-between min-h-[192px]">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <MicaTagIcon
@@ -46,12 +46,9 @@ export function MicaCard({
               size="md"
               className="transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
             />
-            <div className="min-w-0">
-              <h3 className="text-[15px] font-semibold text-[#1E2521] tabular-nums leading-tight">
-                Mica {mica.mica_code}
-              </h3>
-              <p className="mt-1 text-xs text-[#66706A] truncate">Sẵn sàng</p>
-            </div>
+            <h3 className="text-[15px] font-semibold text-[#2A332E] tabular-nums leading-tight">
+              Mica {mica.mica_code}
+            </h3>
           </div>
           <StatusBadge kind="available" />
         </div>
@@ -59,7 +56,7 @@ export function MicaCard({
         <button
           type="button"
           onClick={() => onStart(mica)}
-          className="mt-5 w-full h-9 rounded-lg bg-[#E4EEE7] border border-[#C0D5C7] group-hover:bg-[#315C48] group-hover:border-[#315C48] hover:bg-[#274A39] text-[#214533] group-hover:text-white text-[13px] font-semibold transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] cursor-pointer"
+          className="mt-5 w-full h-9 rounded-lg bg-white border border-[#D4D6CE] group-hover:bg-[#315C48] group-hover:border-[#315C48] hover:bg-[#274A39] text-[#2A332E] group-hover:text-white text-[13px] font-semibold transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] cursor-pointer"
         >
           Bắt đầu phiên
         </button>
@@ -67,7 +64,7 @@ export function MicaCard({
     );
   }
 
-  // --- ACTIVE / WARNING / EXPIRED CARD: crisp white surface that pops off the #ECEAE2 canvas ---
+  // --- ACTIVE / WARNING / EXPIRED CARD: clean white surface with focused semantic state ---
   const startedMs = Date.parse(session.started_at);
   const expiresMs = Date.parse(session.expires_at);
   const totalDurationMs = Math.max(1, expiresMs - startedMs);
@@ -96,12 +93,12 @@ export function MicaCard({
         }
       }}
       className={cn(
-        'group rounded-xl border p-4 transition-colors duration-150 flex flex-col justify-between min-h-[196px] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315C48]',
+        'group rounded-xl bg-white border p-4 transition-colors duration-150 flex flex-col justify-between min-h-[192px] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315C48]',
         isExpired
-          ? 'bg-[#FFF7F7] border-[#E0A1A1] hover:border-[#C97878]'
+          ? 'border-[#DDA0A0] hover:border-[#C67B7B]'
           : isWarning
-            ? 'bg-[#FFF9EB] border-[#E2B45E] hover:border-[#CA9534]'
-            : 'bg-white border-[#B4CCE0] hover:border-[#7CA7CC]'
+            ? 'border-[#DFB562] hover:border-[#C89635]'
+            : 'border-[#C5D6CB] hover:border-[#8DB09C]'
       )}
     >
       {/* Top Row: Physical Mica standee + Title/Package + State */}
@@ -117,10 +114,10 @@ export function MicaCard({
             <h3 className="text-[15px] font-semibold text-[#1E2521] tabular-nums leading-tight">
               Mica {mica.mica_code}
             </h3>
-            <p className="mt-1 text-xs text-[#56605A] whitespace-nowrap">
+            <p className="mt-1 text-xs text-[#5A645E] whitespace-nowrap">
               {pkg.name}
               {session.extension_count > 0 && (
-                <span className="ml-1 font-semibold text-[#185282]">
+                <span className="ml-1 font-semibold text-[#315C48]">
                   (+{session.extension_count})
                 </span>
               )}
@@ -130,11 +127,11 @@ export function MicaCard({
         <StatusBadge kind={tagState} />
       </div>
 
-      {/* Center: Crisp Mono Live Elapsed Timer + Progress Bar + Expiry */}
+      {/* Center: Crisp Sans Tabular Timer + Progress Bar + Expiry */}
       <div className="my-3.5">
         <div
           className={cn(
-            'font-mono text-[24px] font-semibold tracking-[-0.02em] tabular-nums leading-none',
+            'text-[25px] font-bold tracking-[-0.025em] tabular-nums leading-none',
             isExpired
               ? 'text-[#B02A2A]'
               : isWarning
@@ -145,7 +142,7 @@ export function MicaCard({
           {formatDuration(elapsedMs)}
         </div>
 
-        <div className="mt-2.5 h-1.5 w-full rounded-full bg-[#E6E5DD] overflow-hidden">
+        <div className="mt-2.5 h-1.5 w-full rounded-full bg-[#EAE9E2] overflow-hidden">
           <div
             style={{ width: `${progressPct}%` }}
             className={cn(
@@ -154,13 +151,13 @@ export function MicaCard({
                 ? 'bg-[#C93636]'
                 : isWarning
                   ? 'bg-[#D99A42]'
-                  : 'bg-[#1E67A3]'
+                  : 'bg-[#315C48]'
             )}
           />
         </div>
 
         <div className="mt-2 flex items-center justify-between gap-2 text-xs tabular-nums">
-          <span className="text-[#56605A]">
+          <span className="text-[#5A645E]">
             Hết hạn{' '}
             <strong className="font-semibold text-[#1E2521]">
               {formatTimeHCM(session.expires_at)}
@@ -179,7 +176,7 @@ export function MicaCard({
         </div>
       </div>
 
-      {/* Bottom: Crisp Action Row — bordered Checkout + subtle divider before Hủy */}
+      {/* Bottom: Unified Action Row */}
       <div
         className="pt-3 border-t border-[#ECEBE4] flex items-center gap-1.5"
         onClick={(e) => e.stopPropagation()}
@@ -195,7 +192,7 @@ export function MicaCard({
         <button
           type="button"
           onClick={() => onCheckout(mica)}
-          className="flex-1 h-8 rounded-lg bg-[#F5F4EE] border border-[#D2D4CC] hover:bg-[#E7E6DE] text-[#1E2521] text-xs font-semibold transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] cursor-pointer"
+          className="flex-1 h-8 rounded-lg bg-[#F5F4EE] border border-[#D4D6CE] hover:bg-[#E8E7DF] text-[#1E2521] text-xs font-semibold transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] cursor-pointer"
         >
           Checkout
         </button>

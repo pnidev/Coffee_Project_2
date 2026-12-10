@@ -25,35 +25,35 @@ const palettes: Record<
   }
 > = {
   available: {
-    faceFill: '#FFFFFF',
-    faceStroke: '#CBD5CE',
-    glossFill: '#F2F6F3',
-    baseFill: '#315C48',
-    baseTop: '#45765E',
-    textColor: '#254737',
-    topLabelColor: '#7A8A81',
+    faceFill: '#FAF9F6',
+    faceStroke: '#D8D8D0',
+    glossFill: '#F1F0EA',
+    baseFill: '#8B928D',
+    baseTop: '#A1A8A3',
+    textColor: '#525B56',
+    topLabelColor: '#9AA19C',
   },
   active: {
-    faceFill: '#F2F8FE',
-    faceStroke: '#9CC4EA',
-    glossFill: '#E1EFFC',
-    baseFill: '#1D5B8F',
-    baseTop: '#3176B2',
-    textColor: '#13446E',
-    topLabelColor: '#4A7CA8',
+    faceFill: '#F3F7F4',
+    faceStroke: '#9EC0AC',
+    glossFill: '#E5EFE8',
+    baseFill: '#315C48',
+    baseTop: '#41735B',
+    textColor: '#1E4030',
+    topLabelColor: '#5A7B6A',
   },
   warning: {
-    faceFill: '#FFF9EC',
-    faceStroke: '#EAB45A',
-    glossFill: '#FDECC9',
-    baseFill: '#C26A0E',
-    baseTop: '#DF8523',
-    textColor: '#964B05',
+    faceFill: '#FFF9EE',
+    faceStroke: '#E4B865',
+    glossFill: '#FDECCF',
+    baseFill: '#C26F14',
+    baseTop: '#DA882A',
+    textColor: '#914906',
     topLabelColor: '#B86A1B',
   },
   expired: {
     faceFill: '#FFF5F5',
-    faceStroke: '#E9A0A0',
+    faceStroke: '#E6A3A3',
     glossFill: '#FDE2E2',
     baseFill: '#B83232',
     baseTop: '#D14848',
@@ -112,8 +112,13 @@ export function MicaTagIcon({
         fillOpacity="0.55"
       />
 
-      {/* Small brass/gold top pin detail */}
-      <circle cx="28" cy="10.5" r="1.6" fill="#D99A42" />
+      {/* Subtle top pin detail — muted on available cards, brass gold on occupied cards */}
+      <circle
+        cx="28"
+        cy="10.5"
+        r="1.6"
+        fill={state === 'available' ? '#B9BEB9' : '#D99A42'}
+      />
 
       {/* Printed Mica number directly on the acrylic card */}
       <text
@@ -133,8 +138,16 @@ export function MicaTagIcon({
       <path d="M5 47.5C5 46.1 6.1 45 7.5 45H48.5C49.9 45 51 46.1 51 47.5V49H5V47.5Z" fill={p.baseTop} />
       <rect x="4" y="48.5" width="48" height="6.5" rx="2.5" fill={p.baseFill} />
 
-      {/* Subtle gold inlay line on stand base */}
-      <rect x="18" y="51" width="20" height="1.4" rx="0.7" fill="#D99A42" fillOpacity="0.85" />
+      {/* Subtle inlay line on stand base */}
+      <rect
+        x="18"
+        y="51"
+        width="20"
+        height="1.4"
+        rx="0.7"
+        fill={state === 'available' ? '#C7CBC7' : '#D99A42'}
+        fillOpacity={state === 'available' ? '0.6' : '0.85'}
+      />
     </svg>
   );
 }

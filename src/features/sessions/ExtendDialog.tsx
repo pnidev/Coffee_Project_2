@@ -130,7 +130,7 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
           </div>
           <div>
             <span className="text-[#626B66]">Thời gian còn lại</span>
-            <p className="mt-0.5 text-sm font-semibold text-[#1D5F96] tabular-nums">
+            <p className="mt-0.5 text-sm font-semibold text-[#274A39] tabular-nums">
               {formatRemainingLabel(remainingMs)}
             </p>
           </div>

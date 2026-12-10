@@ -14,6 +14,7 @@ import {
   getHCMDayRangeIso,
   serverClock,
 } from '@/lib/time';
+import { PAYMENT_METHOD_LABELS } from '@/lib/schemas';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/Button';
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
@@ -109,7 +110,7 @@ export function HistoryView() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="font-display text-[28px] font-semibold tracking-[-0.02em] text-[#1E2521] leading-tight">
+        <h1 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.02em] text-[#1E2521] leading-tight">
           Lịch sử
         </h1>
         <p className="mt-1 text-sm text-[#5A645E]">
@@ -437,8 +438,8 @@ export function HistoryView() {
                             {tx.package_name}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4">
-                          <StatusBadge kind={tx.payment_method} />
+                        <td className="py-3.5 px-4 text-xs font-medium text-[#3C4540]">
+                          {PAYMENT_METHOD_LABELS[tx.payment_method]}
                         </td>
                         <td className="py-3.5 px-4 text-xs text-[#3C4540] tabular-nums">
                           {formatDateTimeHCM(tx.paid_at)}
@@ -508,8 +509,10 @@ export function HistoryView() {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#626B66]">
-                      <StatusBadge kind={tx.payment_method} />
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#626B66]">
+                      <span className="font-medium text-[#3C4540]">
+                        {PAYMENT_METHOD_LABELS[tx.payment_method]}
+                      </span>
                       <span className="font-medium text-[#1F2622]">{tx.package_name}</span>
                       <span className="tabular-nums">
                         {formatTimeHCM(tx.period_start)} – {formatTimeHCM(tx.period_end)}

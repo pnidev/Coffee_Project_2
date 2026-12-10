@@ -181,7 +181,7 @@ export function SessionDetailDrawer({
                 {isActive ? (
                   <div
                     className={`mt-1 text-base font-bold tabular-nums ${
-                      isWarning ? 'text-[#9A5008]' : 'text-[#1B5889]'
+                      isWarning ? 'text-[#9A5008]' : 'text-[#274A39]'
                     }`}
                   >
                     {formatRemainingLabel(remainingMs)}

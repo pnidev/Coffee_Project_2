@@ -11,6 +11,7 @@ import {
   serverClock,
 } from '@/lib/time';
 import { formatVND } from '@/lib/money';
+import { PAYMENT_METHOD_LABELS } from '@/lib/schemas';
 import {
   ReportPeriodSpec,
   TimeBucketRow,
@@ -154,7 +155,7 @@ export function ReportsView() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-[28px] font-semibold tracking-[-0.02em] text-[#1E2521] leading-tight">
+          <h1 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.02em] text-[#1E2521] leading-tight">
             Báo cáo doanh thu
           </h1>
           <p className="mt-1 text-sm text-[#5A645E]">
@@ -191,9 +192,9 @@ export function ReportsView() {
           ]}
         />
 
-        {/* Framed Period Filter Group — clearly reads as a filter/search toolbar */}
-        <div className="flex flex-wrap items-center gap-2 rounded-lg bg-[#F7F7F4] border border-[#E4E6E1] p-1.5 self-start xl:self-auto">
-          <div className="inline-flex items-center gap-1.5 pl-2 pr-1 text-xs font-medium text-[#5A645E]">
+        {/* Period Filter Group — flat single hairline separation instead of triple nested frames */}
+        <div className="flex flex-wrap items-center gap-2 pt-3 xl:pt-0 border-t xl:border-t-0 xl:border-l border-[#ECECE6] xl:pl-3.5 self-stretch xl:self-auto">
+          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5A645E]">
             <Calendar className="h-4 w-4 text-[#315C48] shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Kỳ lọc:</span>
           </div>
@@ -320,7 +321,7 @@ export function ReportsView() {
                   {dataset.periodLabel}
                 </span>
               </div>
-              <span className="mt-2.5 text-2xl sm:text-[28px] font-bold tracking-[-0.02em] tabular-nums">
+              <span className="mt-2.5 text-2xl font-bold tracking-[-0.02em] tabular-nums">
                 {formatVND(s.net_revenue_vnd)}
               </span>
             </div>
@@ -352,7 +353,7 @@ export function ReportsView() {
                 </span>
               </div>
               <div className="mt-2 flex items-baseline justify-between gap-2">
-                <span className="text-xl font-bold tracking-[-0.015em] text-[#1E2521] tabular-nums">
+                <span className="text-2xl font-bold tracking-[-0.02em] text-[#1E2521] tabular-nums">
                   {formatVND(s.cash_vnd)}
                 </span>
                 <span className="text-xs text-[#6C7670] tabular-nums">
@@ -369,7 +370,7 @@ export function ReportsView() {
                 </span>
               </div>
               <div className="mt-2 flex items-baseline justify-between gap-2">
-                <span className="text-xl font-bold tracking-[-0.015em] text-[#1E2521] tabular-nums">
+                <span className="text-2xl font-bold tracking-[-0.02em] text-[#1E2521] tabular-nums">
                   {formatVND(s.transfer_vnd)}
                 </span>
                 <span className="text-xs text-[#6C7670] tabular-nums">
@@ -381,7 +382,7 @@ export function ReportsView() {
             <div className="rounded-xl bg-white border border-[#E4E6E1] px-5 py-4 flex flex-col justify-between min-h-[92px]">
               <span className="text-xs font-medium text-[#5A645E]">Tổng số giao dịch</span>
               <div className="mt-2 flex items-baseline justify-between gap-2">
-                <span className="text-xl font-bold tracking-[-0.015em] text-[#1E2521] tabular-nums">
+                <span className="text-2xl font-bold tracking-[-0.02em] text-[#1E2521] tabular-nums">
                   {s.total_transactions}
                 </span>
                 <span className="text-xs text-[#6C7670] tabular-nums">
@@ -446,7 +447,7 @@ export function ReportsView() {
                     </div>
                     <div>
                       <span className="text-[#6C7670] block">Gia hạn</span>
-                      <strong className="mt-0.5 block text-sm font-semibold text-[#1B5889]">
+                      <strong className="mt-0.5 block text-sm font-semibold text-[#9A5008]">
                         {pkg.extension}
                       </strong>
                     </div>
@@ -473,17 +474,11 @@ export function ReportsView() {
                   <p className="text-xs text-[#5A645E] mt-0.5">{chartMeta.subtitle}</p>
                 </div>
 
-                {/* Interactive hover/tap inspector — works smoothly on both Desktop & Mobile */}
+                {/* Interactive hover/tap inspector — quiet when idle, appears on hover/tap */}
                 {(() => {
                   const activeRow =
                     chartMeta.rows.find((r) => r.key === inspectedBarKey) ?? null;
-                  if (!activeRow) {
-                    return (
-                      <span className="text-[11px] text-[#6C7670] self-start sm:self-center">
-                        Chạm hoặc di chuột vào cột để xem chi tiết
-                      </span>
-                    );
-                  }
+                  if (!activeRow) return null;
                   return (
                     <div className="rounded-lg bg-[#F7F7F4] border border-[#E4E6E1] px-3 py-1.5 text-xs flex flex-wrap items-center gap-x-3 gap-y-0.5 tabular-nums">
                       <span className="font-semibold text-[#1E2521]">
@@ -707,8 +702,8 @@ export function ReportsView() {
                             <td className="py-3 px-4 text-xs font-medium text-[#1F2622]">
                               {tx.package_name}
                             </td>
-                            <td className="py-3 px-4">
-                              <StatusBadge kind={tx.payment_method} />
+                            <td className="py-3 px-4 text-xs font-medium text-[#3C4540]">
+                              {PAYMENT_METHOD_LABELS[tx.payment_method]}
                             </td>
                             <td className="py-3 px-4 text-right font-semibold text-[#315C48] tabular-nums">
                               {formatVND(tx.amount_vnd)}
@@ -756,9 +751,11 @@ export function ReportsView() {
                             {formatVND(tx.amount_vnd)}
                           </span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#3C4540]">
                           <StatusBadge kind={tx.type} />
-                          <StatusBadge kind={tx.payment_method} />
+                          <span className="font-medium">
+                            {PAYMENT_METHOD_LABELS[tx.payment_method]}
+                          </span>
                           <span className="text-xs text-[#4D5651]">{tx.package_name}</span>
                         </div>
                         <div className="flex items-center justify-between pt-1 text-xs">

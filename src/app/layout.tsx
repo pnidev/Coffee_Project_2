@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
+import { Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { Providers } from './providers';
 
@@ -14,13 +14,6 @@ const newsreader = Newsreader({
   subsets: ['latin', 'vietnamese'],
   weight: ['500', '600'],
   variable: '--font-newsreader',
-  display: 'swap',
-});
-
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-jetbrains-mono',
   display: 'swap',
 });
 
@@ -44,7 +37,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${plusJakartaSans.variable} ${newsreader.variable} ${jetBrainsMono.variable}`}
+      className={`${plusJakartaSans.variable} ${newsreader.variable}`}
     >
       <body className="min-h-screen bg-[#ECEAE2] text-[#1E2521] antialiased">
         <Providers>{children}</Providers>

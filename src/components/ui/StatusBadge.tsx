@@ -21,26 +21,26 @@ const badgeVariants = cva(
   {
     variants: {
       kind: {
-        // Real operational states (with calm semantic dot)
-        available: 'bg-[#ECF4EE] text-[#245C40]',
-        active: 'bg-[#EDF5FB] text-[#1B5889]',
-        warning: 'bg-[#FEF5E2] text-[#9A5008]',
+        // Real operational states (calm neutral available, brand forest active, amber warning, red alert)
+        available: 'bg-[#ECECE6] text-[#5B645F]',
+        active: 'bg-[#E7F1EA] text-[#224A37]',
+        warning: 'bg-[#FEF4DF] text-[#944D08]',
         expired: 'bg-[#FDF0F0] text-[#B02A2A]',
         checked_out: 'bg-[#F0F1EE] text-[#4E5752]',
         cancelled: 'bg-[#FDF0F0] text-[#B02A2A]',
         // Quiet category tags (no status dot — calmer in dense tables)
-        initial: 'bg-[#EFF4F0] text-[#2B513E]',
-        extension: 'bg-[#EFF5FA] text-[#1F5582]',
-        cash: 'bg-[#F3F3EF] text-[#3F4843]',
-        transfer: 'bg-[#F3F5F8] text-[#2D4D6E]',
+        initial: 'bg-[#EBF2ED] text-[#264D3A]',
+        extension: 'bg-[#FAF2E1] text-[#8E520D]',
+        cash: 'bg-[#F2F2EC] text-[#3F4843]',
+        transfer: 'bg-[#F2F2EC] text-[#3F4843]',
       },
     },
   }
 );
 
 const dotColors: Partial<Record<BadgeKind, string>> = {
-  available: 'bg-[#2C7A52]',
-  active: 'bg-[#2672B2]',
+  available: 'bg-[#949B96]',
+  active: 'bg-[#315C48]',
   warning: 'bg-[#D99A42]',
   expired: 'bg-[#C93636]',
   checked_out: 'bg-[#7A847E]',
