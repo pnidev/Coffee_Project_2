@@ -34,11 +34,11 @@ export function MicaCard({
 }: MicaCardProps) {
   const session = mica.active_session;
 
-  // --- AVAILABLE CARD: quiet warm neutral so occupied & warning cards stand out immediately ---
+  // --- AVAILABLE CARD: quiet warm neutral, compact on mobile (no giant empty belly) ---
   if (!session) {
     return (
-      <div className="group rounded-xl bg-[#F6F5F0] hover:bg-white border border-[#DDDBD2] hover:border-[#BFC4BD] p-4 transition-colors duration-150 flex flex-col justify-between min-h-[192px]">
-        <div className="flex items-start justify-between gap-2">
+      <div className="group rounded-xl bg-[#F6F5F0] hover:bg-white border border-[#DDDBD2] hover:border-[#BFC4BD] p-3.5 sm:p-4 transition-colors duration-150 flex flex-col justify-between min-h-0 sm:min-h-[192px]">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <MicaTagIcon
               code={mica.mica_code}
@@ -56,7 +56,7 @@ export function MicaCard({
         <button
           type="button"
           onClick={() => onStart(mica)}
-          className="mt-5 w-full h-9 rounded-lg bg-white border border-[#D4D6CE] group-hover:bg-[#315C48] group-hover:border-[#315C48] hover:bg-[#274A39] text-[#2A332E] group-hover:text-white text-[13px] font-semibold transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] cursor-pointer"
+          className="mt-3.5 sm:mt-5 w-full h-9 rounded-lg bg-white border border-[#D4D6CE] group-hover:bg-[#315C48] group-hover:border-[#315C48] hover:bg-[#274A39] text-[#2A332E] group-hover:text-white text-[13px] font-semibold transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] cursor-pointer"
         >
           Bắt đầu phiên
         </button>

@@ -367,7 +367,7 @@ export function HistoryView() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-1 text-xs">
+                    <div className="flex items-center justify-between pt-2.5 border-t border-[#F2F2EC] text-xs">
                       <span className="text-[#626B66]">{s.tx_count} giao dịch</span>
                       <div className="flex items-center gap-2 tabular-nums">
                         <span className="font-bold text-[#315C48]">
@@ -494,10 +494,13 @@ export function HistoryView() {
                         </div>
                         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-[#626B66]">
                           <span className="truncate">{tx.tx_code}</span>
+                          <span className="text-[#D4D6CE]" aria-hidden="true">
+                            |
+                          </span>
                           <button
                             type="button"
                             onClick={() => setSelectedSessionId(tx.session_id)}
-                            className="text-[#315C48] underline cursor-pointer"
+                            className="text-[#315C48] underline underline-offset-2 cursor-pointer"
                           >
                             {tx.session_code}
                           </button>
@@ -515,11 +518,17 @@ export function HistoryView() {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#626B66]">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#626B66]">
+                      <span className="font-medium text-[#1F2622]">{tx.package_name}</span>
+                      <span className="text-[#D4D6CE]" aria-hidden="true">
+                        |
+                      </span>
                       <span className="font-medium text-[#3C4540]">
                         {PAYMENT_METHOD_LABELS[tx.payment_method]}
                       </span>
-                      <span className="font-medium text-[#1F2622]">{tx.package_name}</span>
+                      <span className="text-[#D4D6CE]" aria-hidden="true">
+                        |
+                      </span>
                       <span className="tabular-nums">
                         {formatTimeHCM(tx.period_start)} – {formatTimeHCM(tx.period_end)}
                       </span>

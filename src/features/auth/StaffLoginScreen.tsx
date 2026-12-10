@@ -19,11 +19,14 @@ export function StaffLoginScreen({
   expiredNotice = false,
   onAuthenticated,
 }: StaffLoginScreenProps) {
-  const [chars, setChars] = useState<string[]>(() => Array(PASSCODE_LENGTH).fill(''));
+  // Single underlying input prevents iOS/Android soft keyboards from resetting
+  // back to the ABC letter layer after every character.
+  const [code, setCode] = useState('');
+  const [isFocused, setIsFocused] = useState(false);
   const [showCode, setShowCode] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const shakeControls = useAnimationControls();
 
   const triggerShake = () => {
@@ -35,131 +38,44 @@ export function StaffLoginScreen({
 
   useEffect(() => {
     const id = window.requestAnimationFrame(() => {
-      inputRefs.current[0]?.focus();
+      inputRef.current?.focus();
     });
     return () => window.cancelAnimationFrame(id);
   }, []);
 
-  const joinedCode = chars.join('');
-  const filledCount = chars.filter(Boolean).length;
+  const filledCount = code.length;
+  const activeSlotIndex = Math.min(code.length, PASSCODE_LENGTH - 1);
 
-  const focusSlot = (index: number) => {
-    const safeIdx = Math.max(0, Math.min(PASSCODE_LENGTH - 1, index));
-    inputRefs.current[safeIdx]?.focus();
-    inputRefs.current[safeIdx]?.select();
-  };
-
-  const handleChange = (index: number, rawValue: string) => {
+  const handleCodeChange = (rawValue: string) => {
     setErrorMsg(null);
-    const cleaned = rawValue.replace(/\s+/g, '');
-    if (!cleaned) {
-      setChars((prev) => {
-        const next = [...prev];
-        next[index] = '';
-        return next;
-      });
-      return;
-    }
-
-    if (cleaned.length > 1) {
-      const next = [...chars];
-      let cursor = index;
-      for (const ch of cleaned) {
-        if (cursor >= PASSCODE_LENGTH) break;
-        next[cursor] = ch;
-        cursor++;
-      }
-      setChars(next);
-      focusSlot(Math.min(cursor, PASSCODE_LENGTH - 1));
-      return;
-    }
-
-    const ch = cleaned.slice(-1);
-    setChars((prev) => {
-      const next = [...prev];
-      next[index] = ch;
-      return next;
-    });
-    if (index < PASSCODE_LENGTH - 1) {
-      focusSlot(index + 1);
-    }
-  };
-
-  const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace') {
-      setErrorMsg(null);
-      if (chars[index]) {
-        e.preventDefault();
-        setChars((prev) => {
-          const next = [...prev];
-          next[index] = '';
-          return next;
-        });
-      } else if (index > 0) {
-        e.preventDefault();
-        setChars((prev) => {
-          const next = [...prev];
-          next[index - 1] = '';
-          return next;
-        });
-        focusSlot(index - 1);
-      }
-      return;
-    }
-
-    if (e.key === 'ArrowLeft' && index > 0) {
-      e.preventDefault();
-      focusSlot(index - 1);
-      return;
-    }
-
-    if (e.key === 'ArrowRight' && index < PASSCODE_LENGTH - 1) {
-      e.preventDefault();
-      focusSlot(index + 1);
-    }
-  };
-
-  const handlePaste = (index: number, e: React.ClipboardEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    const pasted = e.clipboardData.getData('text').replace(/\s+/g, '');
-    if (!pasted) return;
-    setErrorMsg(null);
-    const next = [...chars];
-    let cursor = index;
-    for (const ch of pasted) {
-      if (cursor >= PASSCODE_LENGTH) break;
-      next[cursor] = ch;
-      cursor++;
-    }
-    setChars(next);
-    focusSlot(Math.min(cursor, PASSCODE_LENGTH - 1));
+    const cleaned = rawValue.replace(/\s+/g, '').slice(0, PASSCODE_LENGTH);
+    setCode(cleaned);
   };
 
   const handleClear = () => {
-    setChars(Array(PASSCODE_LENGTH).fill(''));
+    setCode('');
     setErrorMsg(null);
-    focusSlot(0);
+    inputRef.current?.focus();
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
-    if (filledCount < PASSCODE_LENGTH) {
-      const firstEmpty = chars.findIndex((c) => !c);
+    if (code.length < PASSCODE_LENGTH) {
       setErrorMsg(`Vui lòng nhập đủ ${PASSCODE_LENGTH} ký tự mã truy cập.`);
       triggerShake();
-      if (firstEmpty >= 0) focusSlot(firstEmpty);
+      inputRef.current?.focus();
       return;
     }
 
     setSubmitting(true);
-    const result = loginWithStaffPasscode(joinedCode);
+    const result = loginWithStaffPasscode(code);
     if (!result.ok) {
       setSubmitting(false);
       setErrorMsg(result.error);
       triggerShake();
-      focusSlot(PASSCODE_LENGTH - 1);
+      inputRef.current?.focus();
       return;
     }
 
@@ -167,32 +83,34 @@ export function StaffLoginScreen({
   };
 
   const renderPinSlot = (index: number) => {
-    const val = chars[index];
+    const ch = code[index] ?? '';
+    const isSlotActive = isFocused && index === activeSlotIndex;
+
     return (
-      <input
+      <div
         key={index}
-        ref={(el) => {
-          inputRefs.current[index] = el;
-        }}
-        type={showCode ? 'text' : 'password'}
-        inputMode="text"
-        autoComplete="off"
-        spellCheck={false}
-        maxLength={PASSCODE_LENGTH}
-        value={val}
-        onChange={(e) => handleChange(index, e.target.value)}
-        onKeyDown={(e) => handleKeyDown(index, e)}
-        onPaste={(e) => handlePaste(index, e)}
-        aria-label={`Ký tự thứ ${index + 1} của mã truy cập`}
+        aria-hidden="true"
         className={cn(
-          'w-full h-11 sm:h-12 min-w-0 rounded-lg border text-center font-mono text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2',
+          'w-full h-11 sm:h-12 min-w-0 rounded-lg border flex items-center justify-center text-[15px] font-semibold tabular-nums transition-colors select-none',
           errorMsg
-            ? 'border-[#C93B3B] bg-[#FFF7F7] text-[#9E2424] focus-visible:border-[#B83232] focus-visible:ring-[#B83232]/20'
-            : val
-              ? 'border-[#315C48] bg-[#EEF4F0] text-[#1E2521] focus-visible:bg-white focus-visible:ring-[#315C48]/20'
-              : 'border-[#C7CEC8] bg-[#FAF9F6] text-[#1E2521] hover:border-[#9CA89F] focus-visible:border-[#315C48] focus-visible:bg-white focus-visible:ring-[#315C48]/20'
+            ? 'border-[#C93B3B] bg-[#FFF7F7] text-[#9E2424]'
+            : isSlotActive
+              ? 'border-[#315C48] bg-white text-[#1E2521] ring-2 ring-[#315C48]/20'
+              : ch
+                ? 'border-[#315C48] bg-[#EEF4F0] text-[#1E2521]'
+                : 'border-[#C7CEC8] bg-[#FAF9F6] text-[#1E2521]'
         )}
-      />
+      >
+        {ch ? (
+          showCode ? (
+            <span>{ch}</span>
+          ) : (
+            <span className="h-2 w-2 rounded-full bg-[#1E2521]" />
+          )
+        ) : isSlotActive ? (
+          <span className="h-4 w-[1.5px] rounded-full bg-[#315C48]" />
+        ) : null}
+      </div>
     );
   };
 
@@ -274,9 +192,12 @@ export function StaffLoginScreen({
               <form onSubmit={handleSubmit} className="mt-7 space-y-5">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <span className="text-xs font-semibold text-[#1E2521]">
+                    <label
+                      htmlFor="staff-passcode-input"
+                      className="text-xs font-semibold text-[#1E2521]"
+                    >
                       Mã truy cập
-                    </span>
+                    </label>
                     <div className="flex items-center gap-3">
                       {filledCount > 0 && (
                         <button
@@ -289,7 +210,10 @@ export function StaffLoginScreen({
                       )}
                       <button
                         type="button"
-                        onClick={() => setShowCode((v) => !v)}
+                        onClick={() => {
+                          setShowCode((v) => !v);
+                          inputRef.current?.focus();
+                        }}
                         className="inline-flex items-center gap-1.5 text-xs font-medium text-[#315C48] hover:text-[#274A39] transition-colors cursor-pointer rounded"
                       >
                         {showCode ? (
@@ -307,17 +231,39 @@ export function StaffLoginScreen({
                     </div>
                   </div>
 
-                  {/* Full-width 4 + 4 PIN grid flush with CTA button */}
+                  {/* Single transparent input overlaid on 8 visual PIN boxes — zero keyboard reset on mobile */}
                   <motion.div
                     animate={shakeControls}
-                    className="grid grid-cols-[repeat(4,minmax(0,1fr))_8px_repeat(4,minmax(0,1fr))] sm:grid-cols-[repeat(4,minmax(0,1fr))_10px_repeat(4,minmax(0,1fr))] items-center gap-1 sm:gap-1.5"
+                    className="relative"
+                    onClick={() => inputRef.current?.focus()}
                   >
-                    {[0, 1, 2, 3].map(renderPinSlot)}
-                    <span
-                      className="h-0.5 w-2.5 mx-auto rounded-full bg-[#C7CEC8]"
-                      aria-hidden="true"
+                    <input
+                      id="staff-passcode-input"
+                      ref={inputRef}
+                      type="text"
+                      inputMode="text"
+                      autoComplete="one-time-code"
+                      autoCorrect="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      enterKeyHint="go"
+                      maxLength={PASSCODE_LENGTH}
+                      value={code}
+                      onChange={(e) => handleCodeChange(e.target.value)}
+                      onFocus={() => setIsFocused(true)}
+                      onBlur={() => setIsFocused(false)}
+                      aria-label="Mã truy cập 8 ký tự"
+                      className="absolute inset-0 z-10 h-full w-full opacity-0 cursor-text text-[16px]"
                     />
-                    {[4, 5, 6, 7].map(renderPinSlot)}
+
+                    <div className="grid grid-cols-[repeat(4,minmax(0,1fr))_8px_repeat(4,minmax(0,1fr))] sm:grid-cols-[repeat(4,minmax(0,1fr))_10px_repeat(4,minmax(0,1fr))] items-center gap-1 sm:gap-1.5">
+                      {[0, 1, 2, 3].map(renderPinSlot)}
+                      <span
+                        className="h-0.5 w-2.5 mx-auto rounded-full bg-[#C7CEC8]"
+                        aria-hidden="true"
+                      />
+                      {[4, 5, 6, 7].map(renderPinSlot)}
+                    </div>
                   </motion.div>
 
                   {errorMsg && (

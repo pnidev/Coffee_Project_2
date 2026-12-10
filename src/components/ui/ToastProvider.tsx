@@ -44,17 +44,17 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-[60] flex flex-col gap-2 pointer-events-none"
+        className="fixed top-3 left-3 right-3 sm:top-5 sm:right-5 sm:left-auto sm:w-96 z-[70] flex flex-col gap-2 pointer-events-none"
       >
         <AnimatePresence initial={false}>
           {toasts.map((t) => (
             <motion.div
               key={t.id}
               layout
-              initial={{ opacity: 0, y: 10, scale: 0.985 }}
+              initial={{ opacity: 0, y: -12, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 6, scale: 0.985 }}
-              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
               className={cn(
                 'pointer-events-auto flex items-start gap-3 rounded-xl border bg-white px-4 py-3 shadow-[0_12px_28px_-10px_rgba(30,37,33,0.16)]',
                 t.kind === 'success' && 'border-[#C4DFCC]',

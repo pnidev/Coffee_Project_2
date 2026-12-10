@@ -138,7 +138,8 @@ export function ExportExcelModal({
       onClose={onClose}
       title="Xuất báo cáo Excel (.xlsx)"
       subtitle="Mỗi loại báo cáo sử dụng template, bố cục và biểu đồ thiết kế riêng."
-      maxWidthClass="sm:max-w-xl"
+      maxWidthClass={exportedFile ? 'sm:max-w-md' : 'sm:max-w-xl'}
+      mobileCentered={Boolean(exportedFile)}
       preventBackdropClose={exporting}
       footer={
         exportedFile ? (

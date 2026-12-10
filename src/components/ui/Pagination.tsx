@@ -67,7 +67,7 @@ export function Pagination({
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
               aria-label="Số mục mỗi trang"
-              className="h-8 rounded-lg border border-[#D7DBD4] bg-white px-2 text-xs font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none cursor-pointer"
+              className="h-8 min-w-[58px] rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-xs font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none cursor-pointer"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>

@@ -648,7 +648,7 @@ export function ReportsView() {
 
           {/* Paginated Reconciliation Tables (Transactions & Refunds) */}
           <section className="rounded-xl bg-white border border-[#E4E6E1] overflow-hidden">
-            <div className="px-4 sm:px-5 py-3.5 border-b border-[#ECECE6] flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+            <div className="px-4 sm:px-5 py-3.5 border-b border-[#ECECE6] flex items-center justify-between gap-3">
               <SegmentedTabs
                 layoutId="reports-detail-tab"
                 ariaLabel="Chi tiết đối soát"
@@ -660,9 +660,6 @@ export function ReportsView() {
                   { id: 'refunds', label: `Hoàn tiền (${dataset.refunds.length})` },
                 ]}
               />
-              <span className="text-xs text-[#5E6762]">
-                Số liệu khớp 100% với file Excel khi xuất
-              </span>
             </div>
 
             {detailTab === 'transactions' ? (
@@ -739,28 +736,42 @@ export function ReportsView() {
 
                   <div className="md:hidden divide-y divide-[#EFEFEA]">
                     {pagedTransactions.map((tx) => (
-                      <div key={tx.id} className="p-4 space-y-2">
+                      <div key={tx.id} className="p-4 space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <span className="block font-mono text-xs font-semibold text-[#1F2622] truncate">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-bold text-[15px] text-[#1F2622] tabular-nums">
+                                Mica {tx.mica_code}
+                              </span>
+                              <StatusBadge kind={tx.type} />
+                            </div>
+                            <span className="block font-mono text-[11px] text-[#626B66] mt-0.5 truncate">
                               {tx.tx_code}
                             </span>
-                            <span className="block text-xs text-[#626B66] mt-0.5 tabular-nums">
-                              Mica {tx.mica_code}
-                            </span>
                           </div>
-                          <span className="font-bold text-[#315C48] tabular-nums shrink-0">
-                            {formatVND(tx.amount_vnd)}
-                          </span>
+                          <div className="text-right tabular-nums shrink-0">
+                            <span className="text-base font-bold text-[#315C48]">
+                              {formatVND(tx.amount_vnd)}
+                            </span>
+                            {tx.refunded_vnd > 0 && (
+                              <span className="block text-xs font-semibold text-[#B83232]">
+                                Hoàn -{formatVND(tx.refunded_vnd)}
+                              </span>
+                            )}
+                          </div>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#3C4540]">
-                          <StatusBadge kind={tx.type} />
+
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#3C4540]">
+                          <span className="font-medium text-[#1F2622]">{tx.package_name}</span>
+                          <span className="text-[#D4D6CE]" aria-hidden="true">
+                            |
+                          </span>
                           <span className="font-medium">
                             {PAYMENT_METHOD_LABELS[tx.payment_method]}
                           </span>
-                          <span className="text-xs text-[#4D5651]">{tx.package_name}</span>
                         </div>
-                        <div className="flex items-center justify-between pt-1 text-xs">
+
+                        <div className="flex items-center justify-between pt-2 border-t border-[#F2F2EC] text-xs">
                           <span className="text-[#626B66] tabular-nums">
                             {formatDateTimeHCM(tx.paid_at)}
                           </span>
@@ -771,7 +782,7 @@ export function ReportsView() {
                               leftIcon={<QrCode className="h-3.5 w-3.5" />}
                               onClick={() => setSelectedReceipt(tx.receipt!)}
                             >
-                              QR
+                              Xem QR
                             </Button>
                           )}
                         </div>
@@ -839,21 +850,19 @@ export function ReportsView() {
                     <div key={ref.id} className="p-4 space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <span className="block font-mono text-xs font-semibold text-[#1E2521] truncate">
-                            {ref.refund_code}
-                          </span>
-                          <span className="block text-xs text-[#5A645E] mt-0.5 tabular-nums">
+                          <span className="block font-bold text-[15px] text-[#1E2521] tabular-nums leading-tight">
                             Mica {ref.mica_code}
                           </span>
+                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-[#5A645E]">
+                            <span>{ref.refund_code}</span>
+                            <span className="text-[#D4D6CE]" aria-hidden="true">
+                              |
+                            </span>
+                            <span>{ref.tx_code}</span>
+                          </div>
                         </div>
-                        <span className="font-bold text-[#B42E2E] tabular-nums shrink-0">
+                        <span className="text-base font-bold text-[#B42E2E] tabular-nums shrink-0">
                           -{formatVND(ref.amount_vnd)}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5A645E]">
-                        <span className="font-mono">{ref.tx_code}</span>
-                        <span className="tabular-nums">
-                          {formatDateTimeHCM(ref.refunded_at)}
                         </span>
                       </div>
                       {(ref.cancel_reason || ref.note) && (
@@ -861,6 +870,9 @@ export function ReportsView() {
                           {[ref.cancel_reason, ref.note].filter(Boolean).join(': ')}
                         </p>
                       )}
+                      <div className="pt-2 border-t border-[#F2F2EC] text-xs text-[#626B66] tabular-nums">
+                        {formatDateTimeHCM(ref.refunded_at)}
+                      </div>
                     </div>
                   ))}
                 </div>

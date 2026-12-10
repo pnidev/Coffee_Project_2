@@ -16,6 +16,7 @@ interface ModalProps {
   maxWidthClass?: string;
   preventBackdropClose?: boolean;
   hideHeader?: boolean;
+  mobileCentered?: boolean;
 }
 
 export function Modal({
@@ -28,7 +29,9 @@ export function Modal({
   maxWidthClass = 'sm:max-w-lg',
   preventBackdropClose = false,
   hideHeader = false,
+  mobileCentered = false,
 }: ModalProps) {
+  const isCenteredOnMobile = mobileCentered || hideHeader;
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -57,7 +60,12 @@ export function Modal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16, ease: 'easeOut' }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#18211C]/42 p-0 sm:p-4"
+          className={cn(
+            'fixed inset-0 z-50 flex justify-center bg-[#18211C]/42',
+            isCenteredOnMobile
+              ? 'items-center p-4'
+              : 'items-end sm:items-center p-0 sm:p-4'
+          )}
           role="dialog"
           aria-modal="true"
           aria-labelledby={hideHeader ? undefined : 'modal-title'}
@@ -75,14 +83,19 @@ export function Modal({
             exit={{ opacity: 0, y: 10, scale: 0.985 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              'w-full bg-white text-[#252B28] border border-[#E5E8E5] shadow-[0_20px_50px_-16px_rgba(24,33,28,0.22)] flex flex-col max-h-[92vh] sm:max-h-[88vh] rounded-t-2xl sm:rounded-2xl overflow-hidden',
+              'w-full bg-white text-[#252B28] border border-[#E5E8E5] shadow-[0_20px_50px_-16px_rgba(24,33,28,0.22)] flex flex-col max-h-[92vh] sm:max-h-[88vh] overflow-hidden',
+              isCenteredOnMobile
+                ? 'rounded-2xl max-w-[360px] sm:max-w-md'
+                : 'rounded-t-2xl sm:rounded-2xl',
               maxWidthClass
             )}
           >
-            {/* Mobile sheet handle */}
-            <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
-              <div className="h-1 w-10 rounded-full bg-[#D7DDD9]" />
-            </div>
+            {/* Mobile sheet handle (only for bottom-sheet modals) */}
+            {!isCenteredOnMobile && (
+              <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
+                <div className="h-1 w-10 rounded-full bg-[#D7DDD9]" />
+              </div>
+            )}
 
             {/* Header */}
             {!hideHeader && (
