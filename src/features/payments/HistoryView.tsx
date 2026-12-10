@@ -152,10 +152,12 @@ export function HistoryView() {
           </div>
         </div>
 
-        {/* Sub-filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#EFEFEA]">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-medium text-[#5E6762] mr-1">Thời gian:</span>
+        {/* Sub-filters — single-row scrollable chip strips on mobile (zero ragged wraps) */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pt-3 border-t border-[#EFEFEA]">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap -mx-1 px-1 pb-0.5 lg:pb-0">
+            <span className="text-xs font-medium text-[#5E6762] mr-1 shrink-0">
+              Thời gian:
+            </span>
             {(
               [
                 { id: 'today', label: 'Hôm nay' },
@@ -169,7 +171,7 @@ export function HistoryView() {
                 type="button"
                 onClick={() => setRangePreset(r.id)}
                 className={cn(
-                  'rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer',
+                  'shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer',
                   rangePreset === r.id
                     ? 'bg-[#E9F0EA] border-[#B8D1BE] text-[#254737] font-semibold'
                     : 'bg-white border-[#E2E4DE] text-[#555E59] hover:bg-[#FAF9F6]'
@@ -181,8 +183,10 @@ export function HistoryView() {
           </div>
 
           {tab === 'sessions' ? (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-medium text-[#5E6762] mr-1">Trạng thái:</span>
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap -mx-1 px-1 pb-0.5 lg:pb-0">
+              <span className="text-xs font-medium text-[#5E6762] mr-1 shrink-0">
+                Trạng thái:
+              </span>
               {(
                 [
                   { id: 'all', label: 'Tất cả' },
@@ -196,7 +200,7 @@ export function HistoryView() {
                   type="button"
                   onClick={() => setSessionStatus(s.id)}
                   className={cn(
-                    'rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer',
+                    'shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer',
                     sessionStatus === s.id
                       ? 'bg-[#E9F0EA] border-[#B8D1BE] text-[#254737] font-semibold'
                       : 'bg-white border-[#E2E4DE] text-[#555E59] hover:bg-[#FAF9F6]'
@@ -207,8 +211,10 @@ export function HistoryView() {
               ))}
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-medium text-[#5E6762] mr-1">Phương thức:</span>
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap -mx-1 px-1 pb-0.5 lg:pb-0">
+              <span className="text-xs font-medium text-[#5E6762] mr-1 shrink-0">
+                Phương thức:
+              </span>
               {(
                 [
                   { id: 'all', label: 'Tất cả' },
@@ -221,7 +227,7 @@ export function HistoryView() {
                   type="button"
                   onClick={() => setPaymentMethod(m.id)}
                   className={cn(
-                    'rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer',
+                    'shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer',
                     paymentMethod === m.id
                       ? 'bg-[#E9F0EA] border-[#B8D1BE] text-[#254737] font-semibold'
                       : 'bg-white border-[#E2E4DE] text-[#555E59] hover:bg-[#FAF9F6]'
@@ -334,28 +340,28 @@ export function HistoryView() {
                     onClick={() => setSelectedSessionId(s.id)}
                     className="w-full p-4 text-left hover:bg-[#FAF9F6] transition-colors space-y-2.5 cursor-pointer"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-base font-bold text-[#1F2622] tabular-nums">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="block text-[15px] font-bold text-[#1F2622] tabular-nums leading-tight">
                           Mica {s.mica_code}
                         </span>
-                        <span className="font-mono text-xs text-[#626B66]">
+                        <span className="block font-mono text-[11px] text-[#626B66] mt-0.5 truncate">
                           {s.session_code}
                         </span>
                       </div>
-                      <StatusBadge kind={s.status} />
+                      <StatusBadge kind={s.status} className="shrink-0" />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 text-xs text-[#626B66]">
+                    <div className="grid grid-cols-2 gap-3 text-xs text-[#626B66]">
                       <div>
-                        Bắt đầu:{' '}
-                        <span className="font-medium text-[#1F2622] tabular-nums">
+                        <span className="block text-[11px] text-[#7A837E]">Bắt đầu</span>
+                        <span className="block font-medium text-[#1F2622] tabular-nums mt-0.5">
                           {formatDateTimeHCM(s.started_at)}
                         </span>
                       </div>
                       <div>
-                        Hết hạn:{' '}
-                        <span className="font-medium text-[#1F2622] tabular-nums">
+                        <span className="block text-[11px] text-[#7A837E]">Hết hạn</span>
+                        <span className="block font-medium text-[#1F2622] tabular-nums mt-0.5">
                           {formatTimeHCM(s.expires_at)}
                         </span>
                       </div>
@@ -479,15 +485,15 @@ export function HistoryView() {
                 {pagedTransactions.map((tx) => (
                   <div key={tx.id} className="p-4 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-bold text-[#1F2622] tabular-nums">
                             Mica {tx.mica_code}
                           </span>
                           <StatusBadge kind={tx.type} />
                         </div>
-                        <div className="mt-1 flex items-center gap-2 font-mono text-xs text-[#626B66]">
-                          <span>{tx.tx_code}</span>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-[#626B66]">
+                          <span className="truncate">{tx.tx_code}</span>
                           <button
                             type="button"
                             onClick={() => setSelectedSessionId(tx.session_id)}
@@ -497,7 +503,7 @@ export function HistoryView() {
                           </button>
                         </div>
                       </div>
-                      <div className="text-right tabular-nums">
+                      <div className="text-right tabular-nums shrink-0">
                         <span className="text-base font-bold text-[#315C48]">
                           {formatVND(tx.amount_vnd)}
                         </span>

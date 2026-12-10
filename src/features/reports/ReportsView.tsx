@@ -153,27 +153,28 @@ export function ReportsView() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.02em] text-[#1E2521] leading-tight">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-[22px] sm:text-[26px] font-bold tracking-[-0.02em] text-[#1E2521] leading-tight">
             Báo cáo doanh thu
           </h1>
-          <p className="mt-1 text-sm text-[#5A645E]">
+          <p className="mt-1 text-xs sm:text-sm text-[#5A645E]">
             Theo dõi doanh thu, giao dịch và hoàn tiền.
           </p>
         </div>
 
         <Button
           variant="primary"
+          size="sm"
           leftIcon={<FileSpreadsheet className="h-4 w-4" aria-hidden="true" />}
           onClick={() => setExportModalOpen(true)}
-          className="self-start sm:self-auto"
+          className="shrink-0 sm:h-10 sm:px-4 sm:text-sm"
         >
           Xuất Excel
         </Button>
       </div>
 
-      {/* Clear, Unmistakable Filter & Period Toolbar */}
+      {/* Clean Filter & Period Toolbar — structured mobile controls, zero messy wraps */}
       <form
         onSubmit={handleApplyReport}
         className="rounded-xl bg-white border border-[#E4E6E1] p-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3"
@@ -185,18 +186,18 @@ export function ReportsView() {
           value={draftMode}
           onChange={handleSwitchMode}
           options={[
-            { id: 'daily', label: 'Báo cáo ngày' },
-            { id: 'monthly', label: 'Báo cáo tháng' },
-            { id: 'yearly', label: 'Báo cáo năm' },
+            { id: 'daily', label: 'Ngày' },
+            { id: 'monthly', label: 'Tháng' },
+            { id: 'yearly', label: 'Năm' },
             { id: 'custom', label: 'Tùy chọn' },
           ]}
         />
 
-        {/* Period Filter Group — flat single hairline separation instead of triple nested frames */}
-        <div className="flex flex-wrap items-center gap-2 pt-3 xl:pt-0 border-t xl:border-t-0 xl:border-l border-[#ECECE6] xl:pl-3.5 self-stretch xl:self-auto">
-          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5A645E]">
+        {/* Period Filter Group — structured row on mobile, inline on desktop */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-3 xl:pt-0 border-t xl:border-t-0 xl:border-l border-[#ECECE6] xl:pl-3.5">
+          <div className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#5A645E] shrink-0">
             <Calendar className="h-4 w-4 text-[#315C48] shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">Kỳ lọc:</span>
+            <span>Kỳ lọc:</span>
           </div>
 
           {draftMode === 'daily' && (
@@ -205,17 +206,17 @@ export function ReportsView() {
               value={draftDate}
               onChange={(e) => setDraftDate(e.target.value)}
               aria-label="Chọn ngày báo cáo"
-              className="h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none tabular-nums"
+              className="w-full sm:w-auto h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none tabular-nums"
             />
           )}
 
           {draftMode === 'monthly' && (
-            <div className="flex items-center gap-1.5">
+            <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-1.5">
               <select
                 value={draftMonth}
                 onChange={(e) => setDraftMonth(Number(e.target.value))}
                 aria-label="Chọn tháng"
-                className="h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none cursor-pointer"
+                className="w-full sm:w-auto h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none cursor-pointer"
               >
                 {MONTH_OPTIONS.map((m) => (
                   <option key={m} value={m}>
@@ -227,7 +228,7 @@ export function ReportsView() {
                 value={draftYear}
                 onChange={(e) => setDraftYear(Number(e.target.value))}
                 aria-label="Chọn năm"
-                className="h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none cursor-pointer"
+                className="w-full sm:w-auto h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none cursor-pointer"
               >
                 {YEAR_OPTIONS.map((y) => (
                   <option key={y} value={y}>
@@ -243,7 +244,7 @@ export function ReportsView() {
               value={draftYear}
               onChange={(e) => setDraftYear(Number(e.target.value))}
               aria-label="Chọn năm báo cáo"
-              className="h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none cursor-pointer"
+              className="w-full sm:w-auto h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none cursor-pointer"
             >
               {YEAR_OPTIONS.map((y) => (
                 <option key={y} value={y}>
@@ -254,21 +255,21 @@ export function ReportsView() {
           )}
 
           {draftMode === 'custom' && (
-            <div className="flex items-center gap-1.5">
+            <div className="grid grid-cols-1 sm:flex items-center gap-2 sm:gap-1.5">
               <input
                 type="date"
                 value={draftFrom}
                 onChange={(e) => setDraftFrom(e.target.value)}
                 aria-label="Từ ngày"
-                className="h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none tabular-nums"
+                className="w-full sm:w-auto h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none tabular-nums"
               />
-              <span className="text-xs text-[#6C7670]">đến</span>
+              <span className="hidden sm:inline text-xs text-[#6C7670]">đến</span>
               <input
                 type="date"
                 value={draftTo}
                 onChange={(e) => setDraftTo(e.target.value)}
                 aria-label="Đến ngày"
-                className="h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none tabular-nums"
+                className="w-full sm:w-auto h-9 rounded-lg border border-[#D7DBD4] bg-white px-2.5 text-sm font-medium text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none tabular-nums"
               />
             </div>
           )}
@@ -278,6 +279,7 @@ export function ReportsView() {
             variant="primary"
             size="sm"
             leftIcon={<Search className="h-3.5 w-3.5" aria-hidden="true" />}
+            className="w-full sm:w-auto shrink-0"
           >
             Xem báo cáo
           </Button>
@@ -297,11 +299,11 @@ export function ReportsView() {
         <>
           {/* Incomplete period indicator (never present an open period as closed) */}
           {dataset.incompleteNote && (
-            <div className="rounded-xl bg-[#FFF9EC] border border-[#EED097] px-4 py-2.5 text-xs sm:text-sm text-[#8F4B06] flex flex-wrap items-center justify-between gap-2">
+            <div className="rounded-xl bg-[#FFF9EC] border border-[#EED097] px-4 py-2.5 text-xs sm:text-sm text-[#8F4B06] flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
               <span className="font-semibold">
                 {dataset.periodLabel} ({dataset.incompleteNote})
               </span>
-              <span className="text-xs text-[#A66520]">
+              <span className="text-xs text-[#A66520] shrink-0">
                 Kỳ báo cáo chưa kết thúc
               </span>
             </div>
@@ -646,7 +648,7 @@ export function ReportsView() {
 
           {/* Paginated Reconciliation Tables (Transactions & Refunds) */}
           <section className="rounded-xl bg-white border border-[#E4E6E1] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#ECECE6] flex flex-wrap items-center justify-between gap-3">
+            <div className="px-4 sm:px-5 py-3.5 border-b border-[#ECECE6] flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
               <SegmentedTabs
                 layoutId="reports-detail-tab"
                 ariaLabel="Chi tiết đối soát"
@@ -739,15 +741,15 @@ export function ReportsView() {
                     {pagedTransactions.map((tx) => (
                       <div key={tx.id} className="p-4 space-y-2">
                         <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <span className="font-mono text-xs font-semibold text-[#1F2622]">
+                          <div className="min-w-0">
+                            <span className="block font-mono text-xs font-semibold text-[#1F2622] truncate">
                               {tx.tx_code}
                             </span>
-                            <span className="ml-2 text-xs text-[#626B66]">
+                            <span className="block text-xs text-[#626B66] mt-0.5 tabular-nums">
                               Mica {tx.mica_code}
                             </span>
                           </div>
-                          <span className="font-bold text-[#315C48] tabular-nums">
+                          <span className="font-bold text-[#315C48] tabular-nums shrink-0">
                             {formatVND(tx.amount_vnd)}
                           </span>
                         </div>
@@ -836,15 +838,15 @@ export function ReportsView() {
                   {pagedRefunds.map((ref) => (
                     <div key={ref.id} className="p-4 space-y-2">
                       <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <span className="font-mono text-xs font-semibold text-[#1E2521]">
+                        <div className="min-w-0">
+                          <span className="block font-mono text-xs font-semibold text-[#1E2521] truncate">
                             {ref.refund_code}
                           </span>
-                          <span className="ml-2 text-xs text-[#5A645E] tabular-nums">
+                          <span className="block text-xs text-[#5A645E] mt-0.5 tabular-nums">
                             Mica {ref.mica_code}
                           </span>
                         </div>
-                        <span className="font-bold text-[#B42E2E] tabular-nums">
+                        <span className="font-bold text-[#B42E2E] tabular-nums shrink-0">
                           -{formatVND(ref.amount_vnd)}
                         </span>
                       </div>

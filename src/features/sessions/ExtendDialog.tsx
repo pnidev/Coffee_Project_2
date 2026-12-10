@@ -108,7 +108,7 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
             loading={extendMutation.isPending}
             className="w-full sm:w-auto"
           >
-            Xác nhận đã thanh toán và gia hạn
+            Xác nhận thanh toán & gia hạn
           </Button>
         </>
       }
@@ -151,15 +151,15 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
                   type="button"
                   onClick={() => setPackageCode(code)}
                   className={cn(
-                    'rounded-xl border p-4 text-left transition-colors cursor-pointer',
+                    'rounded-xl border p-3 sm:p-4 text-left transition-colors cursor-pointer',
                     selected
                       ? 'border-[#315C48] bg-[#E9F0EA]/70 ring-1 ring-[#315C48]'
                       : 'border-[#E4E6E1] bg-white hover:border-[#C2CEC5]'
                   )}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#252B28]">
-                      <Clock className="h-4 w-4 text-[#315C48]" />
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="inline-flex items-center gap-1.5 text-[13px] sm:text-sm font-semibold text-[#252B28] whitespace-nowrap">
+                      <Clock className="hidden sm:inline h-4 w-4 text-[#315C48] shrink-0" />
                       Gia hạn {code === '2h' ? '2 tiếng' : '4 tiếng'}
                     </span>
                     {selected && (
@@ -196,7 +196,7 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
                   type="button"
                   onClick={() => setPaymentMethod(value)}
                   className={cn(
-                    'flex items-center justify-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer',
+                    'flex items-center justify-center gap-1.5 sm:gap-2.5 rounded-xl border px-3 sm:px-4 py-3 text-[13px] sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer',
                     selected
                       ? 'border-[#315C48] bg-[#E9F0EA]/70 text-[#254737] ring-1 ring-[#315C48]'
                       : 'border-[#E4E6E1] bg-white text-[#4A534E] hover:border-[#C2CEC5]'

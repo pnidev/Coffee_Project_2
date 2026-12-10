@@ -282,7 +282,7 @@ export function CancelDialog({ mica, onClose }: CancelDialogProps) {
             <label className="block text-sm font-semibold text-[#1E2521] mb-2">
               Kết quả xử lý hoàn tiền
             </label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setHasRefund(false)}

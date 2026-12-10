@@ -92,7 +92,7 @@ export function StartSessionDialog({
             loading={startMutation.isPending}
             className="w-full sm:w-auto"
           >
-            Xác nhận đã thanh toán và bắt đầu phiên
+            Xác nhận thanh toán & mở phiên
           </Button>
         </>
       }
@@ -157,7 +157,7 @@ export function StartSessionDialog({
                   type="button"
                   onClick={() => setPaymentMethod(value)}
                   className={cn(
-                    'flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition-colors cursor-pointer',
+                    'flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl border px-3 sm:px-4 py-3 text-[13px] sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer',
                     selected
                       ? 'border-[#315C48] bg-[#E9F0EA]/60 text-[#254737] font-semibold'
                       : 'border-[#E6E9E6] bg-white text-[#4A534E] hover:border-[#C2CEC5]'

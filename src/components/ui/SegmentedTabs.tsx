@@ -33,7 +33,7 @@ export function SegmentedTabs<T extends string>({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        'inline-flex flex-wrap items-center gap-0.5 rounded-lg p-1 self-start',
+        'inline-flex max-w-full overflow-x-auto no-scrollbar flex-nowrap items-center gap-0.5 rounded-lg p-1 self-start',
         surface === 'white'
           ? 'bg-white border border-[#E4E6E1]'
           : 'bg-[#EFEFE9] border border-transparent',
@@ -50,7 +50,7 @@ export function SegmentedTabs<T extends string>({
             type="button"
             onClick={() => onChange(opt.id)}
             className={cn(
-              'relative rounded-md px-3 py-1.5 text-xs sm:text-[13px] font-medium transition-colors cursor-pointer select-none',
+              'relative shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-xs sm:text-[13px] font-medium transition-colors cursor-pointer select-none',
               active ? 'text-white' : 'text-[#5A645E] hover:text-[#1E2521]'
             )}
           >

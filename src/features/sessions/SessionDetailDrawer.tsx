@@ -83,7 +83,7 @@ export function SessionDetailDrawer({
       subtitle={session ? `Mã phiên: ${session.session_code}` : undefined}
       footer={
         session && isActive && onQuickExtend && onQuickCheckout && onQuickCancel ? (
-          <div className="w-full flex flex-wrap items-center justify-between gap-2">
+          <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2">
             <Button
               variant="danger-outline"
               size="sm"
@@ -92,10 +92,11 @@ export function SessionDetailDrawer({
                 onClose();
                 onQuickCancel(session.mica_id);
               }}
+              className="w-full sm:w-auto"
             >
               Hủy phiên
             </Button>
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-2 sm:flex items-center gap-2">
               <Button
                 variant="secondary"
                 size="sm"
@@ -104,6 +105,7 @@ export function SessionDetailDrawer({
                   onClose();
                   onQuickCheckout(session.mica_id);
                 }}
+                className="w-full sm:w-auto"
               >
                 Checkout
               </Button>
@@ -115,6 +117,7 @@ export function SessionDetailDrawer({
                   onClose();
                   onQuickExtend(session.mica_id);
                 }}
+                className="w-full sm:w-auto"
               >
                 Gia hạn
               </Button>

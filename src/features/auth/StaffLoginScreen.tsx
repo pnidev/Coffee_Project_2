@@ -198,10 +198,10 @@ export function StaffLoginScreen({
 
   return (
     <div className="min-h-screen w-full bg-[#EEECE5] flex items-center justify-center p-4 sm:p-6 lg:p-10">
-      {/* Clean Compact 50/50 Split Card: Left 50% Cafe Photo | Right 50% Solid White Form */}
-      <div className="w-full max-w-[960px] min-h-[550px] rounded-2xl overflow-hidden bg-white shadow-[0_24px_60px_-24px_rgba(20,29,24,0.24)] grid grid-cols-1 lg:grid-cols-2">
-        {/* LEFT 50%: Full Cafe Photo + Dark Scrim + Brand Top & Editorial Copy Bottom */}
-        <div className="relative bg-[#141D18] overflow-hidden min-h-[220px] lg:min-h-full">
+      {/* Desktop: Compact 50/50 Split Card | Mobile: Clean standalone login box (no photo panel) */}
+      <div className="w-full max-w-[430px] lg:max-w-[960px] lg:min-h-[550px] rounded-2xl overflow-hidden bg-white shadow-[0_24px_60px_-24px_rgba(20,29,24,0.24)] grid grid-cols-1 lg:grid-cols-2">
+        {/* LEFT 50% (Desktop only): Full Cafe Photo + Dark Scrim + Brand Top & Editorial Copy Bottom */}
+        <div className="hidden lg:block relative bg-[#141D18] overflow-hidden min-h-full">
           <img
             src="/anhnen.jpg"
             alt="Không gian Cà Phê Học Bài"
@@ -240,11 +240,22 @@ export function StaffLoginScreen({
           </div>
         </div>
 
-        {/* RIGHT 50%: Clean Solid White Login Form (no inset card) */}
-        <div className="bg-white px-6 py-8 sm:px-10 sm:py-10 lg:px-12 lg:py-11 flex flex-col justify-between">
+        {/* RIGHT 50% (Full width on mobile): Clean Solid White Login Form */}
+        <div className="bg-white px-5 py-7 sm:px-9 sm:py-9 lg:px-12 lg:py-11 flex flex-col justify-between">
           <div className="w-full max-w-[368px] mx-auto flex flex-col justify-between flex-1">
-            <div className="my-8 lg:my-auto w-full">
-              <h1 className="font-display text-[28px] sm:text-[32px] font-semibold tracking-[-0.02em] text-[#1E2521] leading-tight">
+            {/* Mobile-only compact brand header */}
+            <div className="flex lg:hidden items-center gap-2 pb-5 mb-5 border-b border-[#EFEFE9]">
+              <span
+                className="h-[2px] w-4 rounded-full bg-[#D99A42] shrink-0"
+                aria-hidden="true"
+              />
+              <span className="font-display text-[17px] font-semibold tracking-[-0.01em] text-[#1E2521]">
+                Cà Phê Học Bài
+              </span>
+            </div>
+
+            <div className="my-2 lg:my-auto w-full">
+              <h1 className="font-display text-[26px] sm:text-[30px] lg:text-[32px] font-semibold tracking-[-0.02em] text-[#1E2521] leading-tight">
                 Đăng nhập quầy
               </h1>
               <p className="mt-1.5 text-sm text-[#5A645E]">
@@ -299,7 +310,7 @@ export function StaffLoginScreen({
                   {/* Full-width 4 + 4 PIN grid flush with CTA button */}
                   <motion.div
                     animate={shakeControls}
-                    className="grid grid-cols-[repeat(4,minmax(0,1fr))_10px_repeat(4,minmax(0,1fr))] items-center gap-1.5"
+                    className="grid grid-cols-[repeat(4,minmax(0,1fr))_8px_repeat(4,minmax(0,1fr))] sm:grid-cols-[repeat(4,minmax(0,1fr))_10px_repeat(4,minmax(0,1fr))] items-center gap-1 sm:gap-1.5"
                   >
                     {[0, 1, 2, 3].map(renderPinSlot)}
                     <span
@@ -331,7 +342,7 @@ export function StaffLoginScreen({
               </form>
             </div>
 
-            <p className="text-xs text-[#6C7670] text-center">
+            <p className="mt-6 lg:mt-0 text-xs text-[#6C7670] text-center">
               Phiên tự động đăng xuất lúc 00:00 mỗi ngày.
             </p>
           </div>

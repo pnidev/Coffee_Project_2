@@ -197,7 +197,7 @@ export function ExportExcelModal({
           <label className="block text-sm font-medium text-[#252B28] mb-2">
             Loại báo cáo
           </label>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {TYPE_OPTIONS.map((opt) => {
               const selected = type === opt.id;
               return (
@@ -289,7 +289,7 @@ export function ExportExcelModal({
           )}
 
           {type === 'custom' && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label
                   htmlFor="export-from-date"

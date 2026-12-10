@@ -49,20 +49,19 @@ export function Pagination({
   const pageNumbers = getPageNumbers(safePage, totalPages);
 
   return (
-    <div className="px-4 sm:px-5 py-3 border-t border-[#ECEEE9] bg-[#F7F7F4] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="px-4 sm:px-5 py-3 border-t border-[#ECEEE9] bg-[#F7F7F4] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
       {/* Left: Range count + page size selector */}
-      <div className="flex flex-wrap items-center gap-3 text-xs text-[#5A645E]">
+      <div className="flex items-center justify-between sm:justify-start gap-3 text-xs text-[#5A645E]">
         <span className="tabular-nums">
           Hiển thị{' '}
           <strong className="font-semibold text-[#1E2521]">
             {startIdx}–{endIdx}
           </strong>{' '}
-          trên{' '}
-          <strong className="font-semibold text-[#1E2521]">{totalItems}</strong> mục
+          / <strong className="font-semibold text-[#1E2521]">{totalItems}</strong>
         </span>
 
         {onPageSizeChange && (
-          <label className="inline-flex items-center gap-1.5">
+          <label className="inline-flex items-center gap-1.5 shrink-0">
             <span>Mỗi trang</span>
             <select
               value={pageSize}
@@ -80,11 +79,11 @@ export function Pagination({
         )}
       </div>
 
-      {/* Right: Page buttons */}
+      {/* Right: Page buttons — compact prev/count/next on mobile, full numbers on desktop */}
       {totalPages > 1 && (
         <nav
           aria-label="Phân trang"
-          className="flex items-center gap-1 self-start sm:self-auto"
+          className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-1"
         >
           <button
             type="button"
@@ -94,35 +93,43 @@ export function Pagination({
             className="h-8 px-2.5 rounded-lg border border-[#D7DBD4] bg-white text-xs font-medium text-[#1E2521] hover:bg-[#F5F4EF] disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer transition-colors"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Trước</span>
+            <span>Trước</span>
           </button>
 
-          {pageNumbers.map((item, idx) =>
-            item === 'ellipsis' ? (
-              <span
-                key={`el-${idx}`}
-                className="h-8 w-7 inline-flex items-center justify-center text-xs text-[#6C7670]"
-                aria-hidden="true"
-              >
-                …
-              </span>
-            ) : (
-              <button
-                key={item}
-                type="button"
-                onClick={() => onPageChange(item)}
-                aria-current={item === safePage ? 'page' : undefined}
-                className={cn(
-                  'h-8 min-w-8 px-2 rounded-lg text-xs font-semibold tabular-nums transition-colors cursor-pointer',
-                  item === safePage
-                    ? 'bg-[#315C48] text-white'
-                    : 'bg-white border border-[#D7DBD4] text-[#454E49] hover:bg-[#F5F4EF]'
-                )}
-              >
-                {item}
-              </button>
-            )
-          )}
+          {/* Compact page indicator on mobile */}
+          <span className="sm:hidden text-xs font-semibold text-[#1E2521] tabular-nums px-2">
+            Trang {safePage} / {totalPages}
+          </span>
+
+          {/* Numbered buttons on sm+ */}
+          <div className="hidden sm:flex items-center gap-1">
+            {pageNumbers.map((item, idx) =>
+              item === 'ellipsis' ? (
+                <span
+                  key={`el-${idx}`}
+                  className="h-8 w-7 inline-flex items-center justify-center text-xs text-[#6C7670]"
+                  aria-hidden="true"
+                >
+                  …
+                </span>
+              ) : (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => onPageChange(item)}
+                  aria-current={item === safePage ? 'page' : undefined}
+                  className={cn(
+                    'h-8 min-w-8 px-2 rounded-lg text-xs font-semibold tabular-nums transition-colors cursor-pointer',
+                    item === safePage
+                      ? 'bg-[#315C48] text-white'
+                      : 'bg-white border border-[#D7DBD4] text-[#454E49] hover:bg-[#F5F4EF]'
+                  )}
+                >
+                  {item}
+                </button>
+              )
+            )}
+          </div>
 
           <button
             type="button"
@@ -131,7 +138,7 @@ export function Pagination({
             aria-label="Trang sau"
             className="h-8 px-2.5 rounded-lg border border-[#D7DBD4] bg-white text-xs font-medium text-[#1E2521] hover:bg-[#F5F4EF] disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer transition-colors"
           >
-            <span className="hidden sm:inline">Sau</span>
+            <span>Sau</span>
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </nav>
