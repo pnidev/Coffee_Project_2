@@ -2,46 +2,40 @@
 @import "tw-animate-css";
 
 :root {
-  /* Standard shadcn/ui & Origin UI semantic tokens (aligned with CoffeeTime palette) */
-  --background: #F7F7F4;
-  --foreground: #252B28;
+  /* Cà Phê Học Bài — Unified Warm-Paper & Forest-Green Design Tokens */
+  --background: #F5F4EF;
+  --foreground: #1E2521;
   --card: #FFFFFF;
-  --card-foreground: #252B28;
+  --card-foreground: #1E2521;
   --popover: #FFFFFF;
-  --popover-foreground: #252B28;
+  --popover-foreground: #1E2521;
   --primary: #315C48;
   --primary-foreground: #FFFFFF;
   --secondary: #E9F0EA;
-  --secondary-foreground: #254737;
-  --muted: #F1F2F0;
-  --muted-foreground: #626B66;
+  --secondary-foreground: #274A39;
+  --muted: #F7F7F4;
+  --muted-foreground: #5A645E;
   --accent: #E9F0EA;
-  --accent-foreground: #252B28;
-  --destructive: #C93B3B;
+  --accent-foreground: #1E2521;
+  --destructive: #B83232;
   --destructive-foreground: #FFFFFF;
-  --border: #E5E8E5;
-  --input: #DCE1DD;
+  --border: #E4E6E1;
+  --input: #D7DBD4;
   --ring: #315C48;
   --radius: 0.75rem;
-
-  /* Neobrutalism Components tokens */
-  --main: #315C48;
-  --main-foreground: #FFFFFF;
-  --secondary-background: #FFFFFF;
-  --overlay: rgba(24, 33, 28, 0.45);
-  --shadow: 4px 4px 0px 0px #252B28;
 }
 
 @theme inline {
-  /* CoffeeTime brand tokens */
+  /* Brand & semantic palette */
   --color-brand-primary: #315C48;
   --color-brand-hover: #274A39;
   --color-brand-light: #E9F0EA;
+  --color-bg-canvas: #F5F4EF;
   --color-bg-cream: #F7F7F4;
   --color-surface-white: #FFFFFF;
-  --color-text-primary: #252B28;
-  --color-text-secondary: #626B66;
-  --color-border-light: #E5E8E5;
+  --color-text-primary: #1E2521;
+  --color-text-secondary: #5A645E;
+  --color-border-light: #E4E6E1;
   --color-accent-gold: #D99A42;
 
   /* shadcn/ui & Origin UI mapped tokens */
@@ -65,59 +59,83 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Neobrutalism mapped tokens */
-  --color-main: var(--main);
-  --color-main-foreground: var(--main-foreground);
-  --color-secondary-background: var(--secondary-background);
-  --color-overlay: var(--overlay);
-  --shadow-shadow: var(--shadow);
-  --spacing-boxShadowX: 4px;
-  --spacing-boxShadowY: 4px;
-  --spacing-reverseBoxShadowX: -4px;
-  --spacing-reverseBoxShadowY: -4px;
-  --radius-base: 0.5rem;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
 
-  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-newsreader), Georgia, Cambria, serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html,
   body {
-    background-color: #F7F7F4;
-    color: #252B28;
+    background-color: #F5F4EF;
+    color: #1E2521;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: rgba(49, 92, 72, 0.12);
+    caret-color: #315C48;
   }
 
-  /* Crisp keyboard focus states per uxui.pdf 14.4 */
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  ::selection {
+    background-color: #DCEAE0;
+    color: #1A2F24;
+  }
+
   :focus-visible {
     outline: 2px solid #315C48;
     outline-offset: 2px;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle custom scrollbar */
+/* Subtle warm custom scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D4DAD6;
+  background: #D2D6CE;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #B4BEB8;
+  background: #B2B9AE;
 }

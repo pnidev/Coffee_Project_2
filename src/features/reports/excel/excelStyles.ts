@@ -58,14 +58,15 @@ export function applyReportBanner(
     reportTitle: string;
     periodText: string;
     generatedText: string;
+    isIncompletePeriod?: boolean;
   }
 ) {
-  const { totalCols, reportTitle, periodText, generatedText } = opts;
+  const { totalCols, reportTitle, periodText, generatedText, isIncompletePeriod } = opts;
 
   ws.mergeCells(1, 1, 1, totalCols);
   ws.getRow(1).height = 28;
   const c1 = ws.getCell(1, 1);
-  c1.value = `COFFEETIME  |  ${reportTitle}`;
+  c1.value = `CÀ PHÊ HỌC BÀI  |  ${reportTitle}`;
   c1.font = {
     name: FONT_FAMILY,
     size: 14,
@@ -75,10 +76,10 @@ export function applyReportBanner(
   c1.fill = fillSolid(EXCEL_COLORS.PRIMARY);
   c1.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
 
-  const splitCol = Math.max(2, Math.floor(totalCols / 2));
+  const splitCol = Math.max(2, Math.ceil((totalCols * 3) / 5));
   ws.mergeCells(2, 1, 2, splitCol);
   ws.mergeCells(2, splitCol + 1, 2, totalCols);
-  ws.getRow(2).height = 20;
+  ws.getRow(2).height = 21;
 
   const leftMeta = ws.getCell(2, 1);
   leftMeta.value = `Kỳ báo cáo: ${periodText}`;
@@ -86,9 +87,9 @@ export function applyReportBanner(
     name: FONT_FAMILY,
     size: 10,
     bold: true,
-    color: { argb: EXCEL_COLORS.PRIMARY_DARK },
+    color: { argb: isIncompletePeriod ? 'FF9A4D05' : EXCEL_COLORS.PRIMARY_DARK },
   };
-  leftMeta.fill = fillSolid(EXCEL_COLORS.GREEN_LIGHT);
+  leftMeta.fill = fillSolid(isIncompletePeriod ? 'FFFEF6E7' : EXCEL_COLORS.GREEN_LIGHT);
   leftMeta.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
 
   const rightMeta = ws.getCell(2, splitCol + 1);
@@ -99,8 +100,18 @@ export function applyReportBanner(
     italic: true,
     color: { argb: EXCEL_COLORS.TEXT_SECONDARY },
   };
-  rightMeta.fill = fillSolid(EXCEL_COLORS.GREEN_LIGHT);
+  rightMeta.fill = fillSolid(isIncompletePeriod ? 'FFFEF6E7' : EXCEL_COLORS.GREEN_LIGHT);
   rightMeta.alignment = { vertical: 'middle', horizontal: 'right', indent: 1 };
+
+  // Clean bottom border under banner
+  for (let c = 1; c <= totalCols; c++) {
+    ws.getCell(2, c).border = {
+      bottom: {
+        style: 'thin',
+        color: { argb: isIncompletePeriod ? EXCEL_COLORS.ACCENT_GOLD : EXCEL_COLORS.SAGE },
+      },
+    };
+  }
 
   ws.getRow(3).height = 8;
 }
@@ -263,10 +274,11 @@ export function styleDataRow(
     isTotal?: boolean;
     wrapCols?: number[];
     rowHeight?: number;
+    fontSize?: number;
   }
 ) {
   const row = ws.getRow(rowIdx);
-  if (opts?.rowHeight) {
+  if (opts?.rowHeight !== undefined) {
     row.height = opts.rowHeight;
   } else if (!row.height || row.height < (opts?.isTotal ? 22 : 19)) {
     row.height = opts?.isTotal ? 22 : 19;
@@ -283,7 +295,7 @@ export function styleDataRow(
     cell.value = val;
     cell.font = {
       name: FONT_FAMILY,
-      size: 10,
+      size: opts?.fontSize ?? 10,
       bold: Boolean(opts?.bold || opts?.isTotal),
       color: { argb: EXCEL_COLORS.TEXT_PRIMARY },
     };
@@ -326,6 +338,8 @@ export function styleKeyValueRow(
     striped?: boolean;
     valueBold?: boolean;
     valueDanger?: boolean;
+    rowHeight?: number;
+    fontSize?: number;
   }
 ) {
   const {
@@ -341,6 +355,8 @@ export function styleKeyValueRow(
     striped = false,
     valueBold = true,
     valueDanger = false,
+    rowHeight,
+    fontSize,
   } = opts;
 
   if (labelEndCol > labelStartCol) {
@@ -351,7 +367,11 @@ export function styleKeyValueRow(
   }
 
   const row = ws.getRow(rowIdx);
-  if (!row.height || row.height < 20) row.height = 20;
+  if (rowHeight !== undefined) {
+    row.height = rowHeight;
+  } else if (!row.height || row.height < 20) {
+    row.height = 20;
+  }
 
   const bg = striped ? EXCEL_COLORS.STRIPE_GRAY : EXCEL_COLORS.WHITE;
 
@@ -359,7 +379,7 @@ export function styleKeyValueRow(
   lCell.value = label;
   lCell.font = {
     name: FONT_FAMILY,
-    size: 9.5,
+    size: fontSize ? Math.max(8.5, fontSize - 0.5) : 9.5,
     bold: false,
     color: { argb: EXCEL_COLORS.TEXT_SECONDARY },
   };
@@ -370,7 +390,7 @@ export function styleKeyValueRow(
   if (numFmt) vCell.numFmt = numFmt;
   vCell.font = {
     name: FONT_FAMILY,
-    size: 10,
+    size: fontSize ?? 10,
     bold: valueBold,
     color: {
       argb: valueDanger ? EXCEL_COLORS.DANGER : EXCEL_COLORS.TEXT_PRIMARY,
@@ -413,7 +433,8 @@ export function applyOverviewPrintSetup(
     fitToHeight: number;
   }
 ) {
-  ws.views = [{ showGridLines: true }];
+  // Always hide spreadsheet gridlines so every sheet reads like a finished Business Report
+  ws.views = [{ showGridLines: false }];
   ws.pageSetup = {
     paperSize: 9, // A4
     orientation: opts.orientation,
@@ -424,10 +445,10 @@ export function applyOverviewPrintSetup(
     margins: {
       left: 0.35,
       right: 0.35,
-      top: 0.4,
-      bottom: 0.4,
-      header: 0.2,
-      footer: 0.2,
+      top: 0.38,
+      bottom: 0.38,
+      header: 0.18,
+      footer: 0.18,
     },
     printArea: `A1:${opts.lastColLetter}${opts.lastRow}`,
   };

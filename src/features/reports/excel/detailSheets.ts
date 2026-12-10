@@ -30,8 +30,9 @@ export function buildTransactionsSheet(
   applyReportBanner(ws, {
     totalCols,
     reportTitle: 'CHI TIẾT GIAO DỊCH THANH TOÁN (TRANSACTIONS)',
-    periodText: dataset.periodLabel,
+    periodText: dataset.periodDisplayWithStatus,
     generatedText: formatExcelDateTimeHCM(dataset.generatedAtIso),
+    isIncompletePeriod: dataset.isIncompletePeriod,
   });
 
   const headers = [
@@ -183,7 +184,7 @@ export function buildTransactionsSheet(
     from: { row: headerRow, column: 1 },
     to: { row: headerRow, column: totalCols },
   };
-  ws.views = [{ state: 'frozen', ySplit: headerRow, showGridLines: true }];
+  ws.views = [{ state: 'frozen', ySplit: headerRow, showGridLines: false }];
 
   ws.pageSetup = {
     paperSize: 9,
@@ -223,8 +224,9 @@ export function buildRefundsSheet(
   applyReportBanner(ws, {
     totalCols,
     reportTitle: 'CHI TIẾT HOÀN TIỀN (REFUNDS)',
-    periodText: dataset.periodLabel,
+    periodText: dataset.periodDisplayWithStatus,
     generatedText: formatExcelDateTimeHCM(dataset.generatedAtIso),
+    isIncompletePeriod: dataset.isIncompletePeriod,
   });
 
   // KPI strip: Tổng số lượt hoàn & Tổng tiền hoàn (Rows 4..5)
@@ -378,7 +380,7 @@ export function buildRefundsSheet(
     from: { row: headerRow, column: 1 },
     to: { row: headerRow, column: totalCols },
   };
-  ws.views = [{ state: 'frozen', ySplit: headerRow, showGridLines: true }];
+  ws.views = [{ state: 'frozen', ySplit: headerRow, showGridLines: false }];
 
   ws.pageSetup = {
     paperSize: 9,

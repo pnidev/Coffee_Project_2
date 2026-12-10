@@ -56,7 +56,7 @@ export function StartSessionDialog({
       showToast({
         kind: 'success',
         title: `Đã bắt đầu phiên cho Mica ${mica.mica_code}`,
-        description: `${selectedPkg.name} · ${formatVND(selectedPkg.price_vnd)} (${PAYMENT_METHOD_LABELS[paymentMethod]})`,
+        description: `${selectedPkg.name}, ${formatVND(selectedPkg.price_vnd)} (${PAYMENT_METHOD_LABELS[paymentMethod]})`,
       });
       onClose();
       onSuccess(result.receipt);
@@ -71,7 +71,7 @@ export function StartSessionDialog({
     <Modal
       open={Boolean(mica)}
       onClose={onClose}
-      title={`Bắt đầu phiên · Mica ${mica.mica_code}`}
+      title={`Bắt đầu phiên — Mica ${mica.mica_code}`}
       preventBackdropClose={startMutation.isPending}
       footer={
         <>
@@ -169,10 +169,14 @@ export function StartSessionDialog({
         </div>
 
         {/* Clean Summary */}
-        <div className="rounded-xl bg-[#F7F7F4] px-4 py-3.5 flex items-center justify-between gap-4">
-          <div className="text-sm text-[#4F5853]">
-            Mica <strong className="text-[#252B28]">{mica.mica_code}</strong> ·{' '}
-            {selectedPkg.name} · {PAYMENT_METHOD_LABELS[paymentMethod]}
+        <div className="rounded-xl bg-[#FAF9F6] border border-[#EAEAE4] px-4 py-3.5 flex items-center justify-between gap-4">
+          <div className="space-y-0.5 text-sm">
+            <div className="font-semibold text-[#1F2622]">
+              Mica {mica.mica_code} ({selectedPkg.name})
+            </div>
+            <div className="text-xs text-[#5E6762]">
+              Thanh toán bằng {PAYMENT_METHOD_LABELS[paymentMethod]}
+            </div>
           </div>
           <span className="text-lg font-bold text-[#315C48] tabular-nums shrink-0">
             {formatVND(selectedPkg.price_vnd)}

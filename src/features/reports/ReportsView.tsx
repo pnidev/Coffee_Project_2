@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { FileSpreadsheet, QrCode } from 'lucide-react';
+import { Calendar, FileSpreadsheet, QrCode, Search } from 'lucide-react';
 import { Receipt } from '@/types/database';
 import {
   formatDateTimeHCM,
@@ -18,6 +18,8 @@ import { fetchReportDataset } from './reportDataService';
 import { ExportExcelModal } from './ExportExcelModal';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/Button';
+import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
+import { Pagination } from '@/components/ui/Pagination';
 import { ReceiptQRModal } from '@/features/payments/ReceiptQRModal';
 import { cn } from '@/lib/utils';
 
@@ -32,15 +34,15 @@ export function ReportsView() {
   const defaultYear = Number(todayKey.slice(0, 4)) || 2026;
   const defaultMonth = Number(todayKey.slice(5, 7)) || 12;
 
-  // Draft controls (staff selects period -> clicks "Xem báo cáo" or switches tab)
   const [draftMode, setDraftMode] = useState<ReportMode>('monthly');
   const [draftDate, setDraftDate] = useState(todayKey);
   const [draftMonth, setDraftMonth] = useState(defaultMonth);
   const [draftYear, setDraftYear] = useState(defaultYear);
-  const [draftFrom, setDraftFrom] = useState(`${defaultYear}-${String(defaultMonth).padStart(2, '0')}-01`);
+  const [draftFrom, setDraftFrom] = useState(
+    `${defaultYear}-${String(defaultMonth).padStart(2, '0')}-01`
+  );
   const [draftTo, setDraftTo] = useState(todayKey);
 
-  // Active applied period
   const [activePeriod, setActivePeriod] = useState<ReportPeriodSpec>({
     type: 'monthly',
     year: defaultYear,
@@ -48,8 +50,14 @@ export function ReportsView() {
   });
 
   const [detailTab, setDetailTab] = useState<DetailTab>('transactions');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [selectedReceipt, setSelectedReceipt] = useState<Receipt | null>(null);
+
+  useEffect(() => {
+    setPage(1);
+  }, [activePeriod, detailTab, pageSize]);
 
   const buildSpecFromDraft = (modeOverride?: ReportMode): ReportPeriodSpec => {
     const m = modeOverride ?? draftMode;
@@ -68,7 +76,8 @@ export function ReportsView() {
     setActivePeriod(buildSpecFromDraft(mode));
   };
 
-  const handleApplyReport = () => {
+  const handleApplyReport = (e?: React.FormEvent) => {
+    e?.preventDefault();
     setActivePeriod(buildSpecFromDraft());
   };
 
@@ -86,27 +95,27 @@ export function ReportsView() {
     if (dataset.period.type === 'daily') {
       return {
         title: 'Doanh thu theo giờ trong ngày',
-        subtitle: `Khung giờ 00:00 – 23:00 · Ngày ${dataset.periodLabel}`,
+        subtitle: `Khung giờ 00:00 – 23:00, ngày ${dataset.periodLabel}`,
         rows: dataset.hourly_series,
       };
     }
     if (dataset.period.type === 'monthly') {
       return {
         title: 'Doanh thu theo từng ngày trong tháng',
-        subtitle: `${dataset.periodLabel} · ${dataset.summary.active_days_count} ngày có phát sinh giao dịch`,
+        subtitle: `${dataset.periodLabel} (${dataset.summary.active_days_count} ngày có phát sinh giao dịch)`,
         rows: dataset.daily_series,
       };
     }
     if (dataset.period.type === 'yearly') {
       return {
         title: 'Doanh thu 12 tháng trong năm',
-        subtitle: `${dataset.periodLabel} · So sánh doanh thu thực tế giữa các tháng`,
+        subtitle: `${dataset.periodLabel}, so sánh doanh thu thực tế giữa các tháng`,
         rows: dataset.monthly_series,
       };
     }
     return {
       title: 'Doanh thu theo ngày',
-      subtitle: `Khoảng ${dataset.periodLabel}`,
+      subtitle: `Khoảng thời gian ${dataset.periodLabel}`,
       rows: dataset.daily_series,
     };
   }, [dataset]);
@@ -119,6 +128,18 @@ export function ReportsView() {
     );
   }, [chartMeta.rows]);
 
+  const pagedTransactions = useMemo(() => {
+    const list = dataset?.transactions ?? [];
+    const start = (page - 1) * pageSize;
+    return list.slice(start, start + pageSize);
+  }, [dataset?.transactions, page, pageSize]);
+
+  const pagedRefunds = useMemo(() => {
+    const list = dataset?.refunds ?? [];
+    const start = (page - 1) * pageSize;
+    return list.slice(start, start + pageSize);
+  }, [dataset?.refunds, page, pageSize]);
+
   const s = dataset?.summary;
   const paymentTotal = (s?.cash_vnd ?? 0) + (s?.transfer_vnd ?? 0);
   const cashPct =
@@ -127,20 +148,20 @@ export function ReportsView() {
 
   return (
     <div className="space-y-6">
-      {/* Header (Spec 4.1) */}
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#252B28]">
+          <h1 className="font-display text-[28px] font-semibold tracking-[-0.02em] text-[#1E2521] leading-tight">
             Báo cáo doanh thu
           </h1>
-          <p className="mt-1 text-sm text-[#626B66]">
+          <p className="mt-1 text-sm text-[#5A645E]">
             Theo dõi doanh thu, giao dịch và hoàn tiền.
           </p>
         </div>
 
         <Button
           variant="primary"
-          leftIcon={<FileSpreadsheet className="h-4 w-4" />}
+          leftIcon={<FileSpreadsheet className="h-4 w-4" aria-hidden="true" />}
           onClick={() => setExportModalOpen(true)}
           className="self-start sm:self-auto"
         >
@@ -148,57 +169,49 @@ export function ReportsView() {
         </Button>
       </div>
 
-      {/* Period Selector Bar (Spec 4.2 & 4.3) */}
-      <div className="rounded-2xl bg-white border border-[#E6E9E6] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div
-          role="tablist"
-          aria-label="Loại báo cáo"
-          className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#F4F5F2] p-1 self-start"
-        >
-          {(
-            [
-              { id: 'daily', label: 'Báo cáo ngày' },
-              { id: 'monthly', label: 'Báo cáo tháng' },
-              { id: 'yearly', label: 'Báo cáo năm' },
-              { id: 'custom', label: 'Tùy chọn' },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              role="tab"
-              aria-selected={draftMode === item.id}
-              type="button"
-              onClick={() => handleSwitchMode(item.id)}
-              className={cn(
-                'rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer',
-                draftMode === item.id
-                  ? 'bg-[#315C48] text-white'
-                  : 'text-[#555E59] hover:text-[#252B28]'
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+      {/* Clear, Unmistakable Filter & Period Toolbar */}
+      <form
+        onSubmit={handleApplyReport}
+        className="rounded-xl bg-white border border-[#E4E6E1] p-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3"
+      >
+        <SegmentedTabs
+          layoutId="reports-mode-tab"
+          ariaLabel="Loại báo cáo"
+          surface="muted"
+          value={draftMode}
+          onChange={handleSwitchMode}
+          options={[
+            { id: 'daily', label: 'Báo cáo ngày' },
+            { id: 'monthly', label: 'Báo cáo tháng' },
+            { id: 'yearly', label: 'Báo cáo năm' },
+            { id: 'custom', label: 'Tùy chọn' },
+          ]}
+        />
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        {/* Framed Period Filter Group — clearly reads as a filter/search toolbar */}
+        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#FAF9F6] border border-[#E2E4DE] p-1.5 self-start xl:self-auto">
+          <div className="inline-flex items-center gap-1.5 pl-2 pr-1 text-xs font-medium text-[#5E6762]">
+            <Calendar className="h-4 w-4 text-[#315C48] shrink-0" />
+            <span className="hidden sm:inline">Kỳ lọc:</span>
+          </div>
+
           {draftMode === 'daily' && (
             <input
               type="date"
               value={draftDate}
               onChange={(e) => setDraftDate(e.target.value)}
               aria-label="Chọn ngày báo cáo"
-              className="h-9 rounded-xl border border-[#DCE1DD] bg-white px-3 text-xs sm:text-sm font-medium text-[#252B28] focus:border-[#315C48] focus:outline-none tabular-nums"
+              className="h-9 rounded-lg border border-[#D8DCD6] bg-white px-2.5 text-sm font-medium text-[#1F2622] focus:border-[#315C48] focus:outline-none tabular-nums"
             />
           )}
 
           {draftMode === 'monthly' && (
-            <>
+            <div className="flex items-center gap-1.5">
               <select
                 value={draftMonth}
                 onChange={(e) => setDraftMonth(Number(e.target.value))}
                 aria-label="Chọn tháng"
-                className="h-9 rounded-xl border border-[#DCE1DD] bg-white px-3 text-xs sm:text-sm font-medium text-[#252B28] focus:border-[#315C48] focus:outline-none"
+                className="h-9 rounded-lg border border-[#D8DCD6] bg-white px-2.5 text-sm font-medium text-[#1F2622] focus:border-[#315C48] focus:outline-none cursor-pointer"
               >
                 {MONTH_OPTIONS.map((m) => (
                   <option key={m} value={m}>
@@ -210,7 +223,7 @@ export function ReportsView() {
                 value={draftYear}
                 onChange={(e) => setDraftYear(Number(e.target.value))}
                 aria-label="Chọn năm"
-                className="h-9 rounded-xl border border-[#DCE1DD] bg-white px-3 text-xs sm:text-sm font-medium text-[#252B28] focus:border-[#315C48] focus:outline-none"
+                className="h-9 rounded-lg border border-[#D8DCD6] bg-white px-2.5 text-sm font-medium text-[#1F2622] focus:border-[#315C48] focus:outline-none cursor-pointer"
               >
                 {YEAR_OPTIONS.map((y) => (
                   <option key={y} value={y}>
@@ -218,7 +231,7 @@ export function ReportsView() {
                   </option>
                 ))}
               </select>
-            </>
+            </div>
           )}
 
           {draftMode === 'yearly' && (
@@ -226,7 +239,7 @@ export function ReportsView() {
               value={draftYear}
               onChange={(e) => setDraftYear(Number(e.target.value))}
               aria-label="Chọn năm báo cáo"
-              className="h-9 rounded-xl border border-[#DCE1DD] bg-white px-3 text-xs sm:text-sm font-medium text-[#252B28] focus:border-[#315C48] focus:outline-none"
+              className="h-9 rounded-lg border border-[#D8DCD6] bg-white px-2.5 text-sm font-medium text-[#1F2622] focus:border-[#315C48] focus:outline-none cursor-pointer"
             >
               {YEAR_OPTIONS.map((y) => (
                 <option key={y} value={y}>
@@ -243,142 +256,217 @@ export function ReportsView() {
                 value={draftFrom}
                 onChange={(e) => setDraftFrom(e.target.value)}
                 aria-label="Từ ngày"
-                className="h-9 rounded-xl border border-[#DCE1DD] bg-white px-2.5 text-xs sm:text-sm font-medium text-[#252B28] focus:border-[#315C48] focus:outline-none tabular-nums"
+                className="h-9 rounded-lg border border-[#D8DCD6] bg-white px-2.5 text-sm font-medium text-[#1F2622] focus:border-[#315C48] focus:outline-none tabular-nums"
               />
-              <span className="text-xs text-[#737B76]">–</span>
+              <span className="text-xs text-[#737B76]">đến</span>
               <input
                 type="date"
                 value={draftTo}
                 onChange={(e) => setDraftTo(e.target.value)}
                 aria-label="Đến ngày"
-                className="h-9 rounded-xl border border-[#DCE1DD] bg-white px-2.5 text-xs sm:text-sm font-medium text-[#252B28] focus:border-[#315C48] focus:outline-none tabular-nums"
+                className="h-9 rounded-lg border border-[#D8DCD6] bg-white px-2.5 text-sm font-medium text-[#1F2622] focus:border-[#315C48] focus:outline-none tabular-nums"
               />
             </div>
           )}
 
-          <Button variant="subtle" size="sm" onClick={handleApplyReport}>
+          <Button
+            type="submit"
+            variant="primary"
+            size="sm"
+            leftIcon={<Search className="h-3.5 w-3.5" />}
+          >
             Xem báo cáo
           </Button>
         </div>
-      </div>
+      </form>
 
       {isLoading || !dataset || !s ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-24 rounded-2xl bg-white border border-[#E6E9E6] animate-pulse"
+              className="h-24 rounded-2xl bg-white border border-[#E2E4DE] animate-pulse"
             />
           ))}
         </div>
       ) : (
         <>
-          {/* 6 KPI Cards */}
+          {/* Incomplete period indicator (never present an open period as closed) */}
+          {dataset.incompleteNote && (
+            <div className="rounded-xl bg-[#FFF9EC] border border-[#EED097] px-4 py-2.5 text-xs sm:text-sm text-[#8F4B06] flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold">
+                {dataset.periodLabel} — {dataset.incompleteNote}
+              </span>
+              <span className="text-xs text-[#A66520]">
+                Kỳ báo cáo chưa kết thúc
+              </span>
+            </div>
+          )}
+
+          {/* 6 KPI Cards — clean solid primary + crisp bordered surfaces, zero decorative stripes */}
           <section
             aria-label="Chỉ số doanh thu"
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"
           >
-            <div className="rounded-2xl bg-[#315C48] text-white px-5 py-4 flex flex-col justify-between">
-              <span className="text-xs font-medium text-white/80">
-                Doanh thu thực tế · {dataset.periodLabel}
-              </span>
-              <span className="mt-2 text-2xl sm:text-[28px] font-bold tracking-tight tabular-nums">
+            <div className="rounded-xl bg-[#315C48] text-white px-5 py-4 flex flex-col justify-between min-h-[100px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-white/85">
+                  Doanh thu thực tế
+                </span>
+                <span className="text-xs font-medium text-[#EBD6A7]">
+                  {dataset.periodLabel}
+                </span>
+              </div>
+              <span className="mt-2.5 text-2xl sm:text-[28px] font-bold tracking-[-0.02em] tabular-nums">
                 {formatVND(s.net_revenue_vnd)}
               </span>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#E6E9E6] px-5 py-4 flex flex-col justify-between">
-              <span className="text-xs font-medium text-[#626B66]">Tổng tiền đã thu</span>
-              <span className="mt-2 text-2xl font-bold text-[#252B28] tabular-nums">
+            <div className="rounded-xl bg-white border border-[#E4E6E1] px-5 py-4 flex flex-col justify-between min-h-[100px]">
+              <span className="text-xs font-medium text-[#5A645E]">Tổng tiền đã thu</span>
+              <span className="mt-2.5 text-2xl font-bold tracking-[-0.02em] text-[#1E2521] tabular-nums">
                 {formatVND(s.total_collected_vnd)}
               </span>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#E6E9E6] px-5 py-4 flex items-end justify-between gap-2">
-              <div>
-                <span className="text-xs font-medium text-[#626B66]">Tổng tiền hoàn</span>
-                <p className="mt-2 text-2xl font-bold text-[#B83232] tabular-nums">
-                  {formatVND(s.total_refunded_vnd)}
-                </p>
+            <div className="rounded-xl bg-white border border-[#E4E6E1] px-5 py-4 flex flex-col justify-between min-h-[100px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[#5A645E]">Tổng tiền hoàn</span>
+                <span className="text-xs font-medium text-[#6C7670] tabular-nums">
+                  {s.refund_count} lượt
+                </span>
               </div>
-              <span className="text-xs font-medium text-[#626B66] tabular-nums">
-                {s.refund_count} lượt
+              <span className="mt-2.5 text-2xl font-bold tracking-[-0.02em] text-[#B42E2E] tabular-nums">
+                {formatVND(s.total_refunded_vnd)}
               </span>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#E6E9E6] px-5 py-4 flex items-end justify-between gap-2">
-              <div>
-                <span className="text-xs font-medium text-[#626B66]">Tiền mặt</span>
-                <p className="mt-1.5 text-xl font-bold text-[#252B28] tabular-nums">
+            <div className="rounded-xl bg-white border border-[#E4E6E1] px-5 py-4 flex flex-col justify-between min-h-[92px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[#5A645E]">Tiền mặt</span>
+                <span className="text-xs font-semibold text-[#315C48] tabular-nums">
+                  {cashPct}%
+                </span>
+              </div>
+              <div className="mt-2 flex items-baseline justify-between gap-2">
+                <span className="text-xl font-bold tracking-[-0.015em] text-[#1E2521] tabular-nums">
                   {formatVND(s.cash_vnd)}
-                </p>
+                </span>
+                <span className="text-xs text-[#6C7670] tabular-nums">
+                  {s.cash_count} giao dịch
+                </span>
               </div>
-              <span className="text-xs font-medium text-[#626B66] tabular-nums">
-                {s.cash_count} GD · {cashPct}%
-              </span>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#E6E9E6] px-5 py-4 flex items-end justify-between gap-2">
-              <div>
-                <span className="text-xs font-medium text-[#626B66]">Chuyển khoản</span>
-                <p className="mt-1.5 text-xl font-bold text-[#252B28] tabular-nums">
+            <div className="rounded-xl bg-white border border-[#E4E6E1] px-5 py-4 flex flex-col justify-between min-h-[92px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[#5A645E]">Chuyển khoản</span>
+                <span className="text-xs font-semibold text-[#9A5008] tabular-nums">
+                  {transferPct}%
+                </span>
+              </div>
+              <div className="mt-2 flex items-baseline justify-between gap-2">
+                <span className="text-xl font-bold tracking-[-0.015em] text-[#1E2521] tabular-nums">
                   {formatVND(s.transfer_vnd)}
-                </p>
+                </span>
+                <span className="text-xs text-[#6C7670] tabular-nums">
+                  {s.transfer_count} giao dịch
+                </span>
               </div>
-              <span className="text-xs font-medium text-[#626B66] tabular-nums">
-                {s.transfer_count} GD · {transferPct}%
-              </span>
             </div>
 
-            <div className="rounded-2xl bg-white border border-[#E6E9E6] px-5 py-4 flex items-end justify-between gap-2">
-              <div>
-                <span className="text-xs font-medium text-[#626B66]">Tổng số giao dịch</span>
-                <p className="mt-1.5 text-xl font-bold text-[#252B28] tabular-nums">
+            <div className="rounded-xl bg-white border border-[#E4E6E1] px-5 py-4 flex flex-col justify-between min-h-[92px]">
+              <span className="text-xs font-medium text-[#5A645E]">Tổng số giao dịch</span>
+              <div className="mt-2 flex items-baseline justify-between gap-2">
+                <span className="text-xl font-bold tracking-[-0.015em] text-[#1E2521] tabular-nums">
                   {s.total_transactions}
-                </p>
+                </span>
+                <span className="text-xs text-[#6C7670] tabular-nums">
+                  {s.initial_count} mua mới, {s.extension_count} gia hạn
+                </span>
               </div>
-              <span className="text-xs text-[#626B66] tabular-nums">
-                {s.initial_count} mua mới · {s.extension_count} gia hạn
-              </span>
             </div>
           </section>
 
-          {/* Service Package Performance */}
-          <section className="rounded-2xl bg-white border border-[#E6E9E6] p-5">
-            <h2 className="text-base font-semibold text-[#252B28] mb-3.5">
-              Thống kê gói dịch vụ
-            </h2>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {/* Service Package Performance — flat divided panel (zero nested cards) */}
+          <section className="rounded-xl bg-white border border-[#E4E6E1] overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#EFEFE9] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+              <h2 className="text-[15px] font-semibold text-[#1E2521]">
+                Hiệu quả gói 2 tiếng & 4 tiếng
+              </h2>
+              <div className="text-xs text-[#5A645E] tabular-nums">
+                Tỷ lệ gia hạn:{' '}
+                <strong className="font-semibold text-[#315C48]">
+                  {s.extension_rate !== null
+                    ? `${(s.extension_rate * 100).toFixed(1)}%`
+                    : '—'}
+                </strong>{' '}
+                <span className="text-[#6C7670]">
+                  (tỷ lệ giao dịch, không phải khách quay lại)
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#EFEFE9]">
               {[
-                { label: 'Mua gói 2 tiếng', sub: 'Ban đầu', value: s.package_stats.initial_2h },
-                { label: 'Mua gói 4 tiếng', sub: 'Ban đầu', value: s.package_stats.initial_4h },
-                { label: 'Gia hạn 2 tiếng', sub: 'Gia hạn', value: s.package_stats.extension_2h },
-                { label: 'Gia hạn 4 tiếng', sub: 'Gia hạn', value: s.package_stats.extension_4h },
-              ].map((item) => (
+                {
+                  name: 'Gói 2 tiếng',
+                  initial: s.package_stats.initial_2h,
+                  extension: s.package_stats.extension_2h,
+                  revenue: s.package_stats.revenue_2h_vnd,
+                },
+                {
+                  name: 'Gói 4 tiếng',
+                  initial: s.package_stats.initial_4h,
+                  extension: s.package_stats.extension_4h,
+                  revenue: s.package_stats.revenue_4h_vnd,
+                },
+              ].map((pkg) => (
                 <div
-                  key={item.label}
-                  className="rounded-xl bg-[#FAFAF7] border border-[#ECEEEB] px-4 py-3 flex items-center justify-between gap-3"
+                  key={pkg.name}
+                  className="px-5 py-4 flex flex-col justify-between gap-3"
                 >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#252B28] truncate">{item.label}</p>
-                    <p className="text-xs text-[#737B76]">{item.sub}</p>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-sm font-semibold text-[#1E2521]">
+                      {pkg.name}
+                    </span>
+                    <span className="text-lg font-bold text-[#315C48] tabular-nums">
+                      {formatVND(pkg.revenue)}
+                    </span>
                   </div>
-                  <span className="text-xl font-bold text-[#315C48] tabular-nums">
-                    {item.value}
-                  </span>
+                  <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-[#F2F2EC] text-xs tabular-nums">
+                    <div>
+                      <span className="text-[#6C7670] block">Mua ban đầu</span>
+                      <strong className="mt-0.5 block text-sm font-semibold text-[#1E2521]">
+                        {pkg.initial}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[#6C7670] block">Gia hạn</span>
+                      <strong className="mt-0.5 block text-sm font-semibold text-[#1B5889]">
+                        {pkg.extension}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[#6C7670] block">Tổng lượt</span>
+                      <strong className="mt-0.5 block text-sm font-semibold text-[#1E2521]">
+                        {pkg.initial + pkg.extension}
+                      </strong>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
           </section>
 
           {/* Period Chart + Payment Structure */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2 rounded-2xl bg-white border border-[#E6E9E6] p-5 flex flex-col justify-between">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+            <div className="lg:col-span-2 rounded-xl bg-white border border-[#E4E6E1] p-5 flex flex-col justify-between">
               <div className="mb-4">
-                <h2 className="text-base font-semibold text-[#252B28]">
+                <h2 className="text-base font-semibold text-[#1F2622]">
                   {chartMeta.title}
                 </h2>
-                <p className="text-xs text-[#626B66] mt-0.5">{chartMeta.subtitle}</p>
+                <p className="text-xs text-[#5E6762] mt-0.5">{chartMeta.subtitle}</p>
               </div>
 
               <div className="h-52 flex items-end gap-1 sm:gap-2 pt-6 overflow-x-auto pb-1">
@@ -399,7 +487,7 @@ export function ReportsView() {
                       className="flex-1 min-w-[20px] flex flex-col items-center group"
                     >
                       {chartMeta.rows.length <= 12 && val > 0 && (
-                        <span className="text-[10px] font-semibold text-[#252B28] tabular-nums mb-1">
+                        <span className="text-[10px] font-semibold text-[#1F2622] tabular-nums mb-1">
                           {val >= 1_000_000
                             ? `${(val / 1_000_000).toFixed(1)}M`
                             : `${Math.round(val / 1000)}k`}
@@ -411,11 +499,11 @@ export function ReportsView() {
                           'w-full max-w-[34px] rounded-t-md transition-colors',
                           val > 0
                             ? 'bg-[#315C48] group-hover:bg-[#274A39]'
-                            : 'bg-[#ECEEEB]'
+                            : 'bg-[#ECECE6]'
                         )}
-                        title={`${row.label} · Thu: ${formatVND(row.collected_vnd)} · Hoàn: ${formatVND(row.refunded_vnd)} · Thực tế: ${formatVND(row.net_vnd)} (${row.tx_count} GD)`}
+                        title={`${row.label} — Thu: ${formatVND(row.collected_vnd)}, Hoàn: ${formatVND(row.refunded_vnd)}, Thực tế: ${formatVND(row.net_vnd)} (${row.tx_count} GD)`}
                       />
-                      <span className="mt-2 text-[10px] font-medium text-[#626B66] tabular-nums h-4">
+                      <span className="mt-2 text-[10px] font-medium text-[#5E6762] tabular-nums h-4">
                         {showXLabel
                           ? dataset.period.type === 'yearly'
                             ? `T${idx + 1}`
@@ -431,18 +519,18 @@ export function ReportsView() {
             </div>
 
             {/* Cash vs Transfer */}
-            <div className="rounded-2xl bg-white border border-[#E6E9E6] p-5 flex flex-col justify-between">
+            <div className="rounded-xl bg-white border border-[#E4E6E1] p-5 flex flex-col justify-between">
               <div>
-                <h2 className="text-base font-semibold text-[#252B28]">
+                <h2 className="text-base font-semibold text-[#1F2622]">
                   Cơ cấu thanh toán
                 </h2>
-                <p className="text-xs text-[#626B66] mt-0.5">
+                <p className="text-xs text-[#5E6762] mt-0.5">
                   Tỷ trọng Tiền mặt và Chuyển khoản
                 </p>
               </div>
 
               <div className="my-6 space-y-4">
-                <div className="h-3.5 w-full rounded-full bg-[#EEF0EE] overflow-hidden flex">
+                <div className="h-3.5 w-full rounded-full bg-[#EFEFEA] overflow-hidden flex">
                   {paymentTotal > 0 && (
                     <>
                       <div
@@ -451,7 +539,7 @@ export function ReportsView() {
                       />
                       <div
                         style={{ width: `${transferPct}%` }}
-                        className="h-full bg-[#D9B66F]"
+                        className="h-full bg-[#D99A42]"
                       />
                     </>
                   )}
@@ -463,21 +551,21 @@ export function ReportsView() {
                       <span className="h-2.5 w-2.5 rounded-full bg-[#315C48]" />
                       Tiền mặt
                     </span>
-                    <span className="font-semibold text-[#252B28] tabular-nums">
+                    <span className="font-semibold text-[#1F2622] tabular-nums">
                       {formatVND(s.cash_vnd)}{' '}
-                      <span className="text-xs font-normal text-[#626B66]">
+                      <span className="text-xs font-normal text-[#5E6762]">
                         ({cashPct}%)
                       </span>
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-2 text-[#454E49]">
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#D9B66F]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#D99A42]" />
                       Chuyển khoản
                     </span>
-                    <span className="font-semibold text-[#252B28] tabular-nums">
+                    <span className="font-semibold text-[#1F2622] tabular-nums">
                       {formatVND(s.transfer_vnd)}{' '}
-                      <span className="text-xs font-normal text-[#626B66]">
+                      <span className="text-xs font-normal text-[#5E6762]">
                         ({transferPct}%)
                       </span>
                     </span>
@@ -485,52 +573,39 @@ export function ReportsView() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#F0F1EE] flex items-center justify-between text-xs text-[#626B66]">
+              <div className="pt-3 border-t border-[#EFEFEA] flex items-center justify-between text-xs text-[#5E6762]">
                 <span>Tỷ lệ hoàn tiền</span>
-                <span className="font-semibold text-[#252B28] tabular-nums">
-                  {(s.refund_rate * 100).toFixed(1)}%
+                <span className="font-semibold text-[#1F2622] tabular-nums">
+                  {s.refund_rate !== null
+                    ? `${(s.refund_rate * 100).toFixed(1)}%`
+                    : '—'}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Reconciliation Detail Tables (Transactions & Refunds) */}
-          <section className="rounded-2xl bg-white border border-[#E6E9E6] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#EEF0EE] flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex rounded-xl bg-[#F4F5F2] p-1">
-                <button
-                  type="button"
-                  onClick={() => setDetailTab('transactions')}
-                  className={cn(
-                    'rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
-                    detailTab === 'transactions'
-                      ? 'bg-[#315C48] text-white'
-                      : 'text-[#555E59] hover:text-[#252B28]'
-                  )}
-                >
-                  Giao dịch ({dataset.transactions.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDetailTab('refunds')}
-                  className={cn(
-                    'rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
-                    detailTab === 'refunds'
-                      ? 'bg-[#315C48] text-white'
-                      : 'text-[#555E59] hover:text-[#252B28]'
-                  )}
-                >
-                  Hoàn tiền ({dataset.refunds.length})
-                </button>
-              </div>
-              <span className="text-xs text-[#626B66]">
+          {/* Paginated Reconciliation Tables (Transactions & Refunds) */}
+          <section className="rounded-xl bg-white border border-[#E4E6E1] overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#ECECE6] flex flex-wrap items-center justify-between gap-3">
+              <SegmentedTabs
+                layoutId="reports-detail-tab"
+                ariaLabel="Chi tiết đối soát"
+                surface="muted"
+                value={detailTab}
+                onChange={setDetailTab}
+                options={[
+                  { id: 'transactions', label: `Giao dịch (${dataset.transactions.length})` },
+                  { id: 'refunds', label: `Hoàn tiền (${dataset.refunds.length})` },
+                ]}
+              />
+              <span className="text-xs text-[#5E6762]">
                 Số liệu khớp 100% với file Excel khi xuất
               </span>
             </div>
 
             {detailTab === 'transactions' ? (
               dataset.transactions.length === 0 ? (
-                <div className="py-12 px-4 text-center text-sm text-[#626B66]">
+                <div className="py-12 px-4 text-center text-sm text-[#5E6762]">
                   Không có giao dịch nào trong kỳ báo cáo này.
                 </div>
               ) : (
@@ -538,7 +613,7 @@ export function ReportsView() {
                   <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-[#EEF0EE] bg-[#FAFAF7] text-[11px] font-semibold uppercase tracking-wider text-[#626B66]">
+                        <tr className="border-b border-[#ECECE6] bg-[#FAF9F6] text-xs font-semibold text-[#55605A]">
                           <th className="py-3 px-4">Mã giao dịch</th>
                           <th className="py-3 px-4">Thời điểm</th>
                           <th className="py-3 px-4">Loại</th>
@@ -549,10 +624,10 @@ export function ReportsView() {
                           <th className="py-3 px-4 text-right">Phiếu</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#F0F1EE] text-sm">
-                        {dataset.transactions.map((tx) => (
-                          <tr key={tx.id} className="hover:bg-[#FAFAF7]">
-                            <td className="py-3 px-4 font-mono text-xs font-semibold text-[#252B28]">
+                      <tbody className="divide-y divide-[#F0EFEA] text-sm">
+                        {pagedTransactions.map((tx) => (
+                          <tr key={tx.id} className="hover:bg-[#FAF9F6]">
+                            <td className="py-3 px-4 font-mono text-xs font-semibold text-[#1F2622]">
                               {tx.tx_code}
                               <span className="block font-sans font-normal text-[11px] text-[#626B66]">
                                 Mica {tx.mica_code}
@@ -564,7 +639,7 @@ export function ReportsView() {
                             <td className="py-3 px-4">
                               <StatusBadge kind={tx.type} />
                             </td>
-                            <td className="py-3 px-4 text-xs font-medium text-[#252B28]">
+                            <td className="py-3 px-4 text-xs font-medium text-[#1F2622]">
                               {tx.package_name}
                             </td>
                             <td className="py-3 px-4">
@@ -600,12 +675,12 @@ export function ReportsView() {
                     </table>
                   </div>
 
-                  <div className="md:hidden divide-y divide-[#EEF0EE]">
-                    {dataset.transactions.map((tx) => (
+                  <div className="md:hidden divide-y divide-[#EFEFEA]">
+                    {pagedTransactions.map((tx) => (
                       <div key={tx.id} className="p-4 space-y-2">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <span className="font-mono text-xs font-semibold text-[#252B28]">
+                            <span className="font-mono text-xs font-semibold text-[#1F2622]">
                               {tx.tx_code}
                             </span>
                             <span className="ml-2 text-xs text-[#626B66]">
@@ -639,51 +714,69 @@ export function ReportsView() {
                       </div>
                     ))}
                   </div>
+
+                  <Pagination
+                    page={page}
+                    pageSize={pageSize}
+                    totalItems={dataset.transactions.length}
+                    onPageChange={setPage}
+                    onPageSizeChange={setPageSize}
+                  />
                 </>
               )
             ) : dataset.refunds.length === 0 ? (
-              <div className="py-12 px-4 text-center text-sm text-[#626B66]">
+              <div className="py-12 px-4 text-center text-sm text-[#5E6762]">
                 Không có khoản hoàn tiền nào trong kỳ báo cáo này.
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#EEF0EE] bg-[#FAFAF7] text-[11px] font-semibold uppercase tracking-wider text-[#626B66]">
-                      <th className="py-3 px-4">Mã hoàn tiền</th>
-                      <th className="py-3 px-4">Mã GD gốc</th>
-                      <th className="py-3 px-4">Mica</th>
-                      <th className="py-3 px-4">Thời điểm hoàn</th>
-                      <th className="py-3 px-4">Lý do / Ghi chú</th>
-                      <th className="py-3 px-4 text-right">Số tiền hoàn</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F0F1EE] text-sm">
-                    {dataset.refunds.map((ref) => (
-                      <tr key={ref.id} className="hover:bg-[#FAFAF7]">
-                        <td className="py-3 px-4 font-mono text-xs font-semibold text-[#252B28]">
-                          {ref.refund_code}
-                        </td>
-                        <td className="py-3 px-4 font-mono text-xs text-[#4F5853]">
-                          {ref.tx_code}
-                        </td>
-                        <td className="py-3 px-4 text-xs font-medium text-[#252B28] tabular-nums">
-                          Mica {ref.mica_code}
-                        </td>
-                        <td className="py-3 px-4 text-xs text-[#3C4540] tabular-nums">
-                          {formatDateTimeHCM(ref.refunded_at)}
-                        </td>
-                        <td className="py-3 px-4 text-xs text-[#4F5853]">
-                          {[ref.cancel_reason, ref.note].filter(Boolean).join(' — ') || '—'}
-                        </td>
-                        <td className="py-3 px-4 text-right font-semibold text-[#B83232] tabular-nums">
-                          -{formatVND(ref.amount_vnd)}
-                        </td>
+              <>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-[#ECECE6] bg-[#FAF9F6] text-xs font-semibold text-[#55605A]">
+                        <th className="py-3 px-4">Mã hoàn tiền</th>
+                        <th className="py-3 px-4">Mã GD gốc</th>
+                        <th className="py-3 px-4">Thẻ mica</th>
+                        <th className="py-3 px-4">Thời điểm hoàn</th>
+                        <th className="py-3 px-4">Lý do / Ghi chú</th>
+                        <th className="py-3 px-4 text-right">Số tiền hoàn</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-[#F0EFEA] text-sm">
+                      {pagedRefunds.map((ref) => (
+                        <tr key={ref.id} className="hover:bg-[#FAF9F6]">
+                          <td className="py-3 px-4 font-mono text-xs font-semibold text-[#1F2622]">
+                            {ref.refund_code}
+                          </td>
+                          <td className="py-3 px-4 font-mono text-xs text-[#4F5853]">
+                            {ref.tx_code}
+                          </td>
+                          <td className="py-3 px-4 text-xs font-medium text-[#1F2622] tabular-nums">
+                            Mica {ref.mica_code}
+                          </td>
+                          <td className="py-3 px-4 text-xs text-[#3C4540] tabular-nums">
+                            {formatDateTimeHCM(ref.refunded_at)}
+                          </td>
+                          <td className="py-3 px-4 text-xs text-[#4F5853]">
+                            {[ref.cancel_reason, ref.note].filter(Boolean).join(' — ') || '—'}
+                          </td>
+                          <td className="py-3 px-4 text-right font-semibold text-[#B83232] tabular-nums">
+                            -{formatVND(ref.amount_vnd)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <Pagination
+                  page={page}
+                  pageSize={pageSize}
+                  totalItems={dataset.refunds.length}
+                  onPageChange={setPage}
+                  onPageSizeChange={setPageSize}
+                />
+              </>
             )}
           </section>
         </>

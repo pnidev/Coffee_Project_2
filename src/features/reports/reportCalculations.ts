@@ -1,5 +1,7 @@
 import { Refund, TransactionWithReceipt } from '@/types/database';
 import {
+  formatDateHCM,
+  formatExcelDateTimeHCM,
   formatShortDateFromKey,
   getDaysInMonth,
   getHCMCustomRangeExclusive,
@@ -7,6 +9,7 @@ import {
   getHCMDayRangeExclusive,
   getHCMHour,
   getHCMMonthRangeExclusive,
+  getHCMWeekdayIndex,
   getHCMYearRangeExclusive,
   listDateKeysInRange,
 } from '@/lib/time';
@@ -34,6 +37,15 @@ export interface TimeBucketRow {
   refund_count: number;
 }
 
+export interface PackageStats {
+  initial_2h: number;
+  extension_2h: number;
+  revenue_2h_vnd: number;
+  initial_4h: number;
+  extension_4h: number;
+  revenue_4h_vnd: number;
+}
+
 export interface ReportSummary {
   total_collected_vnd: number;
   total_refunded_vnd: number;
@@ -45,20 +57,22 @@ export interface ReportSummary {
   total_transactions: number;
   initial_count: number;
   extension_count: number;
+  /** extension_count / initial_count (transaction ratio, NOT returning-customer rate). Null when initial_count === 0. */
+  extension_rate: number | null;
   refund_count: number;
-  refund_rate: number; // 0..1
+  /** total_refunded_vnd / total_collected_vnd. Null when total_collected_vnd === 0. */
+  refund_rate: number | null;
   active_days_count: number;
-  package_stats: {
-    initial_2h: number;
-    initial_4h: number;
-    extension_2h: number;
-    extension_4h: number;
-  };
+  package_stats: PackageStats;
 }
 
 export interface ReportDataset {
   period: ReportPeriodSpec;
   periodLabel: string;
+  /** Explicit status when period has not ended yet (e.g., "Dữ liệu lũy kế đến 10/12/2026") */
+  isIncompletePeriod: boolean;
+  periodDisplayWithStatus: string;
+  incompleteNote: string | null;
   fileName: string;
   fromIso: string;
   toExclusiveIso: string;
@@ -67,9 +81,21 @@ export interface ReportDataset {
   hourly_series: TimeBucketRow[]; // 24 hours (00..23)
   daily_series: TimeBucketRow[]; // all days in month or custom range
   monthly_series: TimeBucketRow[]; // 12 months (01..12)
+  weekday_series: TimeBucketRow[]; // 7 weekdays (Thứ 2 .. Chủ nhật)
+  showWeekdayAnalysis: boolean;
   transactions: TransactionWithReceipt[];
   refunds: ReportRefundRow[];
 }
+
+const WEEKDAY_LABELS = [
+  'Thứ 2',
+  'Thứ 3',
+  'Thứ 4',
+  'Thứ 5',
+  'Thứ 6',
+  'Thứ 7',
+  'Chủ nhật',
+];
 
 export function getReportFileName(period: ReportPeriodSpec): string {
   switch (period.type) {
@@ -137,9 +163,11 @@ export function resolveReportRange(period: ReportPeriodSpec): {
 /**
  * Pure calculation engine for Daily, Monthly, Yearly, and Custom reports.
  * Strictly follows CoffeeTime revenue rules:
- * - Transactions counted by paid_at
- * - Refunds counted by refunded_at
+ * - Transactions counted by paid_at in [from, to)
+ * - Refunds counted by refunded_at in [from, to)
  * - Net revenue = total_collected_vnd - total_refunded_vnd
+ * - Package revenue summed directly from tx.amount_vnd (exact parity with Transactions)
+ * - Incomplete period detected when generatedAt < toExclusive (and generatedAt >= from)
  */
 export function buildReportDataset(params: {
   period: ReportPeriodSpec;
@@ -157,11 +185,13 @@ export function buildReportDataset(params: {
   let transfer_vnd = 0;
   let transfer_count = 0;
 
-  const package_stats = {
+  const package_stats: PackageStats = {
     initial_2h: 0,
-    initial_4h: 0,
     extension_2h: 0,
+    revenue_2h_vnd: 0,
+    initial_4h: 0,
     extension_4h: 0,
+    revenue_4h_vnd: 0,
   };
 
   const activeDayKeys = new Set<string>();
@@ -178,10 +208,15 @@ export function buildReportDataset(params: {
       transfer_count += 1;
     }
 
-    if (tx.type === 'initial' && tx.package_code === '2h') package_stats.initial_2h += 1;
-    if (tx.type === 'initial' && tx.package_code === '4h') package_stats.initial_4h += 1;
-    if (tx.type === 'extension' && tx.package_code === '2h') package_stats.extension_2h += 1;
-    if (tx.type === 'extension' && tx.package_code === '4h') package_stats.extension_4h += 1;
+    if (tx.package_code === '2h') {
+      package_stats.revenue_2h_vnd += tx.amount_vnd;
+      if (tx.type === 'initial') package_stats.initial_2h += 1;
+      else package_stats.extension_2h += 1;
+    } else if (tx.package_code === '4h') {
+      package_stats.revenue_4h_vnd += tx.amount_vnd;
+      if (tx.type === 'initial') package_stats.initial_4h += 1;
+      else package_stats.extension_4h += 1;
+    }
   }
 
   let total_refunded_vnd = 0;
@@ -190,8 +225,11 @@ export function buildReportDataset(params: {
   }
 
   const net_revenue_vnd = total_collected_vnd - total_refunded_vnd;
+  const initial_count = package_stats.initial_2h + package_stats.initial_4h;
+  const extension_count = package_stats.extension_2h + package_stats.extension_4h;
+  const extension_rate = initial_count > 0 ? extension_count / initial_count : null;
   const refund_rate =
-    total_collected_vnd > 0 ? total_refunded_vnd / total_collected_vnd : 0;
+    total_collected_vnd > 0 ? total_refunded_vnd / total_collected_vnd : null;
 
   const summary: ReportSummary = {
     total_collected_vnd,
@@ -202,15 +240,31 @@ export function buildReportDataset(params: {
     transfer_vnd,
     transfer_count,
     total_transactions: transactions.length,
-    initial_count: package_stats.initial_2h + package_stats.initial_4h,
-    extension_count: package_stats.extension_2h + package_stats.extension_4h,
+    initial_count,
+    extension_count,
+    extension_rate,
     refund_count: refunds.length,
     refund_rate,
     active_days_count: activeDayKeys.size,
     package_stats,
   };
 
-  // 1. Hourly Series (00..23) — always 24 buckets for Daily report
+  // Detect incomplete (ongoing) period so it is NEVER presented as a closed period
+  const genMs = Date.parse(generatedAtIso);
+  const fromMs = Date.parse(fromIso);
+  const toMs = Date.parse(toExclusiveIso);
+  const isIncompletePeriod = genMs >= fromMs && genMs < toMs;
+  const periodLabel = getReportPeriodLabel(period);
+  const incompleteNote = isIncompletePeriod
+    ? period.type === 'daily'
+      ? `Dữ liệu lũy kế đến ${formatExcelDateTimeHCM(generatedAtIso)}`
+      : `Dữ liệu lũy kế đến ${formatDateHCM(generatedAtIso)}`
+    : null;
+  const periodDisplayWithStatus = incompleteNote
+    ? `${periodLabel} — ${incompleteNote}`
+    : periodLabel;
+
+  // 1. Hourly Series (00..23) — 24 buckets for Daily report
   const hourly_series: TimeBucketRow[] = Array.from({ length: 24 }, (_, h) => ({
     key: String(h).padStart(2, '0'),
     label: `${String(h).padStart(2, '0')}:00`,
@@ -323,9 +377,41 @@ export function buildReportDataset(params: {
     }
   }
 
+  // 4. Weekday Series (Thứ 2 .. Chủ nhật) — meaningful for Monthly & Yearly when >= 5 active days
+  const weekday_series: TimeBucketRow[] = WEEKDAY_LABELS.map((label, idx) => ({
+    key: String(idx + 1),
+    label,
+    collected_vnd: 0,
+    refunded_vnd: 0,
+    net_vnd: 0,
+    tx_count: 0,
+    refund_count: 0,
+  }));
+
+  for (const tx of transactions) {
+    const wd = getHCMWeekdayIndex(tx.paid_at);
+    weekday_series[wd].collected_vnd += tx.amount_vnd;
+    weekday_series[wd].tx_count += 1;
+  }
+  for (const ref of refunds) {
+    const wd = getHCMWeekdayIndex(ref.refunded_at);
+    weekday_series[wd].refunded_vnd += ref.amount_vnd;
+    weekday_series[wd].refund_count += 1;
+  }
+  for (const row of weekday_series) {
+    row.net_vnd = row.collected_vnd - row.refunded_vnd;
+  }
+
+  const showWeekdayAnalysis =
+    (period.type === 'monthly' || period.type === 'yearly') &&
+    activeDayKeys.size >= 5;
+
   return {
     period,
-    periodLabel: getReportPeriodLabel(period),
+    periodLabel,
+    isIncompletePeriod,
+    periodDisplayWithStatus,
+    incompleteNote,
     fileName: getReportFileName(period),
     fromIso,
     toExclusiveIso,
@@ -334,6 +420,8 @@ export function buildReportDataset(params: {
     hourly_series,
     daily_series,
     monthly_series,
+    weekday_series,
+    showWeekdayAnalysis,
     transactions,
     refunds,
   };

@@ -13,7 +13,7 @@ export async function buildReportWorkbook(
   dataset: ReportDataset
 ): Promise<ExcelJS.Workbook> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'CoffeeTime';
+  workbook.creator = 'Cà Phê Học Bài';
   workbook.created = new Date(dataset.generatedAtIso);
   workbook.modified = new Date(dataset.generatedAtIso);
 

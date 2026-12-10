@@ -10,6 +10,7 @@ import {
 } from '@/lib/time';
 import { SERVICE_PACKAGES } from '@/lib/mock/store';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { MicaTagIcon, MicaTagState } from '@/components/ui/MicaTagIcon';
 import { cn } from '@/lib/utils';
 
 interface MicaCardProps {
@@ -33,21 +34,27 @@ export function MicaCard({
 }: MicaCardProps) {
   const session = mica.active_session;
 
-  // --- AVAILABLE CARD: clean, calm, zero decorative clutter ---
+  // --- AVAILABLE CARD: quiet warm paper surface, zero redundant labels ---
   if (!session) {
     return (
-      <div className="rounded-2xl bg-white border border-[#E6E9E6] p-4 sm:p-5 hover:border-[#C5D5CA] transition-colors flex flex-col justify-between min-h-[172px]">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[15px] font-semibold text-[#252B28] tabular-nums">
-            Mica {mica.mica_code}
-          </h3>
+      <div className="rounded-xl bg-[#FAF9F5] hover:bg-white border border-[#E4E6E1] hover:border-[#BFD0C5] p-4 transition-colors flex flex-col justify-between min-h-[196px]">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <MicaTagIcon code={mica.mica_code} state="available" size="md" />
+            <div className="min-w-0">
+              <h3 className="text-[15px] font-semibold text-[#1E2521] tabular-nums leading-tight">
+                Mica {mica.mica_code}
+              </h3>
+              <p className="mt-1 text-xs text-[#6C7670]">Sẵn sàng giao khách</p>
+            </div>
+          </div>
           <StatusBadge kind="available" />
         </div>
 
         <button
           type="button"
           onClick={() => onStart(mica)}
-          className="mt-6 w-full h-10 rounded-xl bg-[#F2F6F3] hover:bg-[#315C48] text-[#274A39] hover:text-white text-sm font-medium transition-colors cursor-pointer"
+          className="mt-5 w-full h-9 rounded-lg bg-[#E9F0EA] hover:bg-[#315C48] text-[#274A39] hover:text-white text-[13px] font-semibold transition-colors cursor-pointer"
         >
           Bắt đầu phiên
         </button>
@@ -55,13 +62,21 @@ export function MicaCard({
     );
   }
 
-  // --- ACTIVE / WARNING CARD: 3 clear blocks (Header -> Timer -> Actions) ---
+  // --- ACTIVE / WARNING / EXPIRED CARD ---
   const startedMs = Date.parse(session.started_at);
   const expiresMs = Date.parse(session.expires_at);
+  const totalDurationMs = Math.max(1, expiresMs - startedMs);
   const elapsedMs = Math.max(0, nowMs - startedMs);
   const remainingMs = Math.max(0, expiresMs - nowMs);
+  const progressPct = Math.min(100, Math.max(0, (elapsedMs / totalDurationMs) * 100));
+
   const isWarning = remainingMs > 0 && remainingMs <= WARNING_THRESHOLD_MS;
   const isExpired = remainingMs <= 0;
+  const tagState: MicaTagState = isExpired
+    ? 'expired'
+    : isWarning
+      ? 'warning'
+      : 'active';
   const pkg = SERVICE_PACKAGES[session.current_package_code];
 
   return (
@@ -76,82 +91,108 @@ export function MicaCard({
         }
       }}
       className={cn(
-        'rounded-2xl border p-4 sm:p-5 transition-colors flex flex-col justify-between min-h-[172px] text-left cursor-pointer',
+        'rounded-xl border p-4 transition-colors flex flex-col justify-between min-h-[196px] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315C48]',
         isExpired
-          ? 'bg-[#FFF9F9] border-[#F0BCBC] hover:border-[#E29898]'
+          ? 'bg-[#FFF8F8] border-[#E6B2B2] hover:border-[#D48D8D]'
           : isWarning
-            ? 'bg-[#FFFBF2] border-[#F0CA86] hover:border-[#E3B25C]'
-            : 'bg-white border-[#E6E9E6] hover:border-[#B8CBE0]'
+            ? 'bg-[#FFFAF0] border-[#E5BF78] hover:border-[#D4A44C]'
+            : 'bg-white border-[#D5E1EC] hover:border-[#9ABCE0]'
       )}
     >
-      {/* Block 1: Mica code + Status */}
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-[15px] font-semibold text-[#252B28] tabular-nums">
-          Mica {mica.mica_code}
-        </h3>
-        {isExpired ? (
-          <StatusBadge kind="expired" />
-        ) : isWarning ? (
-          <StatusBadge kind="warning" />
-        ) : (
-          <StatusBadge kind="active" />
-        )}
+      {/* Top Row: Physical Mica standee + Title/Package + State */}
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center gap-3 min-w-0">
+          <MicaTagIcon code={mica.mica_code} state={tagState} size="md" />
+          <div className="min-w-0">
+            <h3 className="text-[15px] font-semibold text-[#1E2521] tabular-nums leading-tight">
+              Mica {mica.mica_code}
+            </h3>
+            <p className="mt-1 text-xs text-[#5A645E] truncate">
+              {pkg.name}
+              {session.extension_count > 0 && (
+                <span className="ml-1 font-semibold text-[#1B5889]">
+                  +{session.extension_count} gia hạn
+                </span>
+              )}
+            </p>
+          </div>
+        </div>
+        <StatusBadge kind={tagState} />
       </div>
 
-      {/* Block 2: Prominent Timer + Single quiet meta line */}
+      {/* Center: Crisp Mono Live Elapsed Timer + Progress Bar + Expiry */}
       <div className="my-3.5">
         <div
           className={cn(
-            'text-[26px] font-semibold tracking-tight tabular-nums leading-none',
+            'font-mono text-[24px] font-semibold tracking-[-0.02em] tabular-nums leading-none',
             isExpired
-              ? 'text-[#B42828]'
+              ? 'text-[#B02A2A]'
               : isWarning
-                ? 'text-[#A85507]'
-                : 'text-[#252B28]'
+                ? 'text-[#9A5008]'
+                : 'text-[#1E2521]'
           )}
         >
           {formatDuration(elapsedMs)}
         </div>
-        <p
-          className={cn(
-            'mt-1.5 text-xs tabular-nums',
-            isWarning || isExpired
-              ? 'font-medium text-[#A85507]'
-              : 'text-[#626B66]'
+
+        <div className="mt-2.5 h-1.5 w-full rounded-full bg-[#ECECE6] overflow-hidden">
+          <div
+            style={{ width: `${progressPct}%` }}
+            className={cn(
+              'h-full rounded-full transition-[width] duration-500',
+              isExpired
+                ? 'bg-[#C93636]'
+                : isWarning
+                  ? 'bg-[#D99A42]'
+                  : 'bg-[#2672B2]'
+            )}
+          />
+        </div>
+
+        <div className="mt-2 flex items-center justify-between gap-2 text-xs tabular-nums">
+          <span className="text-[#5A645E]">
+            Hết hạn{' '}
+            <strong className="font-semibold text-[#1E2521]">
+              {formatTimeHCM(session.expires_at)}
+            </strong>
+          </span>
+          {(isWarning || isExpired) && (
+            <span
+              className={cn(
+                'font-semibold',
+                isExpired ? 'text-[#B02A2A]' : 'text-[#9A5008]'
+              )}
+            >
+              {formatRemainingLabel(remainingMs)}
+            </span>
           )}
-        >
-          {isWarning || isExpired
-            ? `${formatRemainingLabel(remainingMs)} · Hết hạn ${formatTimeHCM(session.expires_at)}`
-            : `Hết hạn ${formatTimeHCM(session.expires_at)} · ${pkg.name}${
-                session.extension_count > 0 ? ` (+${session.extension_count})` : ''
-              }`}
-        </p>
+        </div>
       </div>
 
-      {/* Block 3: Single clean action row */}
+      {/* Bottom: Balanced Action Row */}
       <div
-        className="pt-3 border-t border-[#F0F1EE] flex items-center gap-1.5"
+        className="pt-3 border-t border-[#EFEFE9] flex items-center gap-1.5"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={() => onExtend(mica)}
-          className="flex-1 h-9 rounded-lg bg-[#315C48] hover:bg-[#274A39] text-white text-xs font-medium transition-colors cursor-pointer"
+          className="flex-1 h-8 rounded-lg bg-[#315C48] hover:bg-[#274A39] text-white text-xs font-semibold transition-colors cursor-pointer"
         >
           Gia hạn
         </button>
         <button
           type="button"
           onClick={() => onCheckout(mica)}
-          className="flex-1 h-9 rounded-lg bg-[#F4F5F3] hover:bg-[#E7EAE6] text-[#252B28] text-xs font-medium transition-colors cursor-pointer"
+          className="flex-1 h-8 rounded-lg bg-[#F5F4EF] hover:bg-[#E8E6DF] text-[#1E2521] text-xs font-medium transition-colors cursor-pointer"
         >
           Checkout
         </button>
         <button
           type="button"
           onClick={() => onCancel(mica)}
-          className="h-9 px-2.5 rounded-lg text-[#B83232] hover:bg-[#FDF2F2] text-xs font-medium transition-colors cursor-pointer shrink-0"
+          className="h-8 px-2.5 rounded-lg text-[#B42E2E] hover:bg-[#FDF0F0] text-xs font-medium transition-colors cursor-pointer shrink-0"
         >
           Hủy
         </button>

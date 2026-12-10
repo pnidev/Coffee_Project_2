@@ -1,8 +1,10 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { AlertTriangle, Info, X, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { SuccessCheckAnimation } from './SuccessCheckAnimation';
 
 type ToastKind = 'success' | 'error' | 'warning' | 'info';
 
@@ -44,49 +46,54 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         aria-live="polite"
         className="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-[60] flex flex-col gap-2 pointer-events-none"
       >
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            className={cn(
-              'pointer-events-auto flex items-start gap-3 rounded-xl border bg-white px-4 py-3 shadow-lg',
-              t.kind === 'success' && 'border-[#BFE0CA]',
-              t.kind === 'error' && 'border-[#F2BFBF]',
-              t.kind === 'warning' && 'border-[#F5D2A0]',
-              t.kind === 'info' && 'border-[#DCE1DE]'
-            )}
-          >
-            {t.kind === 'success' && (
-              <CheckCircle2 className="h-5 w-5 text-[#2E7D52] shrink-0 mt-0.5" />
-            )}
-            {t.kind === 'error' && (
-              <XCircle className="h-5 w-5 text-[#C93B3B] shrink-0 mt-0.5" />
-            )}
-            {t.kind === 'warning' && (
-              <AlertTriangle className="h-5 w-5 text-[#C26A0E] shrink-0 mt-0.5" />
-            )}
-            {t.kind === 'info' && (
-              <Info className="h-5 w-5 text-[#315C48] shrink-0 mt-0.5" />
-            )}
-
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-[#252B28]">{t.title}</p>
-              {t.description && (
-                <p className="mt-0.5 text-xs text-[#626B66] leading-relaxed">
-                  {t.description}
-                </p>
+        <AnimatePresence initial={false}>
+          {toasts.map((t) => (
+            <motion.div
+              key={t.id}
+              layout
+              initial={{ opacity: 0, y: 12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.98 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className={cn(
+                'pointer-events-auto flex items-start gap-3 rounded-xl border bg-white px-4 py-3 shadow-[0_12px_28px_-8px_rgba(24,33,28,0.16)]',
+                t.kind === 'success' && 'border-[#BFE0CA]',
+                t.kind === 'error' && 'border-[#F2BFBF]',
+                t.kind === 'warning' && 'border-[#F5D2A0]',
+                t.kind === 'info' && 'border-[#DCE1DE]'
               )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => dismiss(t.id)}
-              aria-label="Đóng thông báo"
-              className="text-[#737B76] hover:text-[#252B28] p-0.5 rounded-lg cursor-pointer"
             >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        ))}
+              {t.kind === 'success' && <SuccessCheckAnimation size="sm" className="mt-0.5" />}
+              {t.kind === 'error' && (
+                <XCircle className="h-5 w-5 text-[#C93B3B] shrink-0 mt-0.5" />
+              )}
+              {t.kind === 'warning' && (
+                <AlertTriangle className="h-5 w-5 text-[#C26A0E] shrink-0 mt-0.5" />
+              )}
+              {t.kind === 'info' && (
+                <Info className="h-5 w-5 text-[#315C48] shrink-0 mt-0.5" />
+              )}
+
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-[#252B28]">{t.title}</p>
+                {t.description && (
+                  <p className="mt-0.5 text-xs text-[#626B66] leading-relaxed">
+                    {t.description}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => dismiss(t.id)}
+                aria-label="Đóng thông báo"
+                className="text-[#737B76] hover:text-[#252B28] p-0.5 rounded-lg cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </ToastContext.Provider>
   );

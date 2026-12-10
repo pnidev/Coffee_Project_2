@@ -13,7 +13,7 @@ import {
 import { getHCMDateKey } from '@/lib/time';
 
 export const SHOP_INFO = {
-  name: 'CoffeeTime',
+  name: 'Cà Phê Học Bài',
   address: '128 Nguyễn Thị Minh Khai, Quận 3, TP.HCM',
   hotline: '0909 123 456',
 };
@@ -64,7 +64,7 @@ export interface MockDatabaseState {
   };
 }
 
-export const STORAGE_KEY = 'coffeetime_mock_db_v2';
+export const STORAGE_KEY = 'coffeetime_mock_db_v3';
 
 /**
  * Generate a 128-bit+ cryptographically random hex token (32 hex chars).

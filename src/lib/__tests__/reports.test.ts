@@ -51,6 +51,10 @@ describe('CoffeeTime Reports & 4 Excel Templates (2026 Mock Data)', () => {
       'Transactions',
       'Refunds',
     ]);
+    // Verify zero gridlines across all sheets
+    expect(reloaded.getWorksheet('Daily_Overview')?.views[0]?.showGridLines).toBe(false);
+    expect(reloaded.getWorksheet('Transactions')?.views[0]?.showGridLines).toBe(false);
+    expect(reloaded.getWorksheet('Refunds')?.views[0]?.showGridLines).toBe(false);
     expect(reloaded.getWorksheet('Daily_Overview')?.pageSetup.printArea).toBeTruthy();
     expect(reloaded.getWorksheet('Transactions')?.pageSetup.printTitlesRow).toBe('1:4');
   });
@@ -106,6 +110,31 @@ describe('CoffeeTime Reports & 4 Excel Templates (2026 Mock Data)', () => {
     expect(decInYearly.refunded_vnd).toBe(decMonthly.summary.total_refunded_vnd);
     expect(decInYearly.net_vnd).toBe(decMonthly.summary.net_revenue_vnd);
 
+    // Verify package revenue equals total_collected_vnd and extension rate is exact
+    expect(
+      yearly.summary.package_stats.revenue_2h_vnd +
+        yearly.summary.package_stats.revenue_4h_vnd
+    ).toBe(yearly.summary.total_collected_vnd);
+    expect(yearly.summary.extension_rate).toBeCloseTo(
+      yearly.summary.extension_count / yearly.summary.initial_count,
+      6
+    );
+
+    // Verify weekday analysis sums match yearly total
+    expect(yearly.showWeekdayAnalysis).toBe(true);
+    const sumWeekdaysCollected = yearly.weekday_series.reduce((s, w) => s + w.collected_vnd, 0);
+    const sumWeekdaysRefunded = yearly.weekday_series.reduce((s, w) => s + w.refunded_vnd, 0);
+    expect(sumWeekdaysCollected).toBe(yearly.summary.total_collected_vnd);
+    expect(sumWeekdaysRefunded).toBe(yearly.summary.total_refunded_vnd);
+
+    // Verify incomplete period detection (Year 2026 generated on Dec 2026 is incomplete)
+    expect(yearly.isIncompletePeriod).toBe(true);
+    expect(yearly.incompleteNote).toContain('Dữ liệu lũy kế đến');
+
+    const novClosed = await fetchReportDataset({ type: 'monthly', year: 2026, month: 11 }, engine);
+    expect(novClosed.isIncompletePeriod).toBe(false);
+    expect(novClosed.incompleteNote).toBeNull();
+
     const wb = await buildReportWorkbook(yearly);
     const buf = await wb.xlsx.writeBuffer();
     const reloaded = new ExcelJS.Workbook();
@@ -117,25 +146,29 @@ describe('CoffeeTime Reports & 4 Excel Templates (2026 Mock Data)', () => {
       'Refunds',
     ]);
     const yearlyWs = reloaded.getWorksheet('Yearly_Overview')!;
-    expect(yearlyWs.pageSetup.printArea).toBe('A1:K53');
+    expect(yearlyWs.views[0]?.showGridLines).toBe(false);
+    expect(yearlyWs.pageSetup.printArea).toBe('A1:L51');
     expect(yearlyWs.pageSetup.fitToWidth).toBe(1);
 
-    // Verify zero blank cells in Payment shares (K29..K31) and Package totals (K35..K37)
-    expect(typeof yearlyWs.getCell('K29').value).toBe('number');
-    expect(typeof yearlyWs.getCell('K30').value).toBe('number');
-    expect((yearlyWs.getCell('K35').value as { result?: number }).result).toBe(
-      yearly.summary.package_stats.initial_2h + yearly.summary.package_stats.extension_2h
+    // Verify Package Revenue (L33..L35), Extension Rate (K36), and Monthly Totals (D39)
+    expect(yearlyWs.getCell('L33').value).toBe(yearly.summary.package_stats.revenue_2h_vnd);
+    expect(yearlyWs.getCell('L34').value).toBe(yearly.summary.package_stats.revenue_4h_vnd);
+    expect((yearlyWs.getCell('L35').value as { result?: number }).result).toBe(
+      yearly.summary.total_collected_vnd
     );
-    expect((yearlyWs.getCell('K36').value as { result?: number }).result).toBe(
-      yearly.summary.package_stats.initial_4h + yearly.summary.package_stats.extension_4h
+    expect((yearlyWs.getCell('K36').value as { result?: number }).result).toBeCloseTo(
+      yearly.summary.extension_rate!,
+      5
     );
-    expect((yearlyWs.getCell('D41').value as { result?: number }).result).toBe(
+    expect((yearlyWs.getCell('D39').value as { result?: number }).result).toBe(
       yearly.summary.net_revenue_vnd
     );
 
-    // Verify AutoFilter on Transactions & Refunds
+    // Verify AutoFilter & zero gridlines on Transactions & Refunds
     expect(reloaded.getWorksheet('Transactions')?.autoFilter).toBeTruthy();
     expect(reloaded.getWorksheet('Refunds')?.autoFilter).toBeTruthy();
+    expect(reloaded.getWorksheet('Transactions')?.views[0]?.showGridLines).toBe(false);
+    expect(reloaded.getWorksheet('Refunds')?.views[0]?.showGridLines).toBe(false);
   });
 
   it('Custom Report: covers exact date range and generates Custom_Overview xlsx', async () => {

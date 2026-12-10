@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, QrCode, Search } from 'lucide-react';
 import { Receipt } from '@/types/database';
@@ -16,6 +16,8 @@ import {
 } from '@/lib/time';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/Button';
+import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
+import { Pagination } from '@/components/ui/Pagination';
 import { SessionDetailDrawer } from '@/features/sessions/SessionDetailDrawer';
 import { ReceiptQRModal } from '@/features/payments/ReceiptQRModal';
 import { cn } from '@/lib/utils';
@@ -47,8 +49,16 @@ export function HistoryView() {
   const [paymentMethod, setPaymentMethod] = useState<'all' | 'cash' | 'transfer'>('all');
   const [search, setSearch] = useState('');
 
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [selectedReceipt, setSelectedReceipt] = useState<Receipt | null>(null);
+
+  // Reset to page 1 whenever filters or tab change
+  useEffect(() => {
+    setPage(1);
+  }, [tab, rangePreset, sessionStatus, paymentMethod, search, pageSize]);
 
   const bounds = useMemo(() => getPresetBounds(rangePreset), [rangePreset]);
 
@@ -85,72 +95,66 @@ export function HistoryView() {
   const sessions = sessionsQuery.data ?? [];
   const transactions = transactionsQuery.data ?? [];
 
+  const pagedSessions = useMemo(() => {
+    const start = (page - 1) * pageSize;
+    return sessions.slice(start, start + pageSize);
+  }, [sessions, page, pageSize]);
+
+  const pagedTransactions = useMemo(() => {
+    const start = (page - 1) * pageSize;
+    return transactions.slice(start, start + pageSize);
+  }, [transactions, page, pageSize]);
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#252B28]">Lịch sử</h1>
-        <p className="mt-1 text-sm text-[#626B66]">
+        <h1 className="font-display text-[28px] font-semibold tracking-[-0.02em] text-[#1E2521] leading-tight">
+          Lịch sử
+        </h1>
+        <p className="mt-1 text-sm text-[#5A645E]">
           Tra cứu phiên sử dụng, giao dịch thanh toán, hoàn tiền và mở lại phiếu QR.
         </p>
       </div>
 
       {/* Top Tabs + Filters */}
-      <div className="rounded-2xl bg-white border border-[#E5E8E5] p-4 space-y-4">
+      <div className="rounded-xl bg-white border border-[#E4E6E1] p-4 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          {/* Mode Switcher */}
-          <div
-            role="tablist"
-            aria-label="Chế độ xem lịch sử"
-            className="inline-flex rounded-xl bg-[#F4F6F4] p-1 self-start"
-          >
-            <button
-              role="tab"
-              aria-selected={tab === 'sessions'}
-              type="button"
-              onClick={() => setTab('sessions')}
-              className={cn(
-                'rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
-                tab === 'sessions'
-                  ? 'bg-[#315C48] text-white shadow-xs'
-                  : 'text-[#555E59] hover:text-[#252B28]'
-              )}
-            >
-              Danh sách phiên ({sessions.length})
-            </button>
-            <button
-              role="tab"
-              aria-selected={tab === 'transactions'}
-              type="button"
-              onClick={() => setTab('transactions')}
-              className={cn(
-                'rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
-                tab === 'transactions'
-                  ? 'bg-[#315C48] text-white shadow-xs'
-                  : 'text-[#555E59] hover:text-[#252B28]'
-              )}
-            >
-              Lịch sử giao dịch ({transactions.length})
-            </button>
-          </div>
+          <SegmentedTabs
+            layoutId="history-mode-tab"
+            ariaLabel="Chế độ xem lịch sử"
+            surface="muted"
+            value={tab}
+            onChange={setTab}
+            options={[
+              { id: 'sessions', label: `Danh sách phiên (${sessions.length})` },
+              { id: 'transactions', label: `Lịch sử giao dịch (${transactions.length})` },
+            ]}
+          />
 
-          {/* Search */}
           <div className="relative w-full sm:w-64">
-            <Search className="h-4 w-4 text-[#737B76] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search
+              className="h-4 w-4 text-[#747E78] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
             <input
               type="text"
+              name="history-search"
+              autoComplete="off"
+              spellCheck={false}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm mã phiên, mã GD, mica..."
-              className="w-full h-10 rounded-xl bg-[#F7F7F4] border border-[#E5E8E5] pl-9 pr-3.5 text-sm text-[#252B28] placeholder:text-[#8A928E] focus:bg-white focus:border-[#315C48] focus:outline-none"
+              placeholder="Tìm mã phiên, mã GD, mica…"
+              aria-label="Tìm mã phiên, mã giao dịch hoặc mã mica"
+              className="w-full h-9 rounded-lg bg-[#F7F7F4] border border-[#E4E6E1] pl-9 pr-3 text-sm text-[#1E2521] placeholder:text-[#848E88] focus-visible:bg-white focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none"
             />
           </div>
         </div>
 
         {/* Sub-filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#EEF0EE]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#EFEFEA]">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-medium text-[#626B66] mr-1">Thời gian:</span>
+            <span className="text-xs font-medium text-[#5E6762] mr-1">Thời gian:</span>
             {(
               [
                 { id: 'today', label: 'Hôm nay' },
@@ -167,7 +171,7 @@ export function HistoryView() {
                   'rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer',
                   rangePreset === r.id
                     ? 'bg-[#E9F0EA] border-[#B8D1BE] text-[#254737] font-semibold'
-                    : 'bg-white border-[#E5E8E5] text-[#555E59] hover:bg-[#F7F7F4]'
+                    : 'bg-white border-[#E2E4DE] text-[#555E59] hover:bg-[#FAF9F6]'
                 )}
               >
                 {r.label}
@@ -177,7 +181,7 @@ export function HistoryView() {
 
           {tab === 'sessions' ? (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-medium text-[#626B66] mr-1">Trạng thái:</span>
+              <span className="text-xs font-medium text-[#5E6762] mr-1">Trạng thái:</span>
               {(
                 [
                   { id: 'all', label: 'Tất cả' },
@@ -194,7 +198,7 @@ export function HistoryView() {
                     'rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer',
                     sessionStatus === s.id
                       ? 'bg-[#E9F0EA] border-[#B8D1BE] text-[#254737] font-semibold'
-                      : 'bg-white border-[#E5E8E5] text-[#555E59] hover:bg-[#F7F7F4]'
+                      : 'bg-white border-[#E2E4DE] text-[#555E59] hover:bg-[#FAF9F6]'
                   )}
                 >
                   {s.label}
@@ -203,7 +207,7 @@ export function HistoryView() {
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-medium text-[#626B66] mr-1">Phương thức:</span>
+              <span className="text-xs font-medium text-[#5E6762] mr-1">Phương thức:</span>
               {(
                 [
                   { id: 'all', label: 'Tất cả' },
@@ -219,7 +223,7 @@ export function HistoryView() {
                     'rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer',
                     paymentMethod === m.id
                       ? 'bg-[#E9F0EA] border-[#B8D1BE] text-[#254737] font-semibold'
-                      : 'bg-white border-[#E5E8E5] text-[#555E59] hover:bg-[#F7F7F4]'
+                      : 'bg-white border-[#E2E4DE] text-[#555E59] hover:bg-[#FAF9F6]'
                   )}
                 >
                   {m.label}
@@ -230,22 +234,21 @@ export function HistoryView() {
         </div>
       </div>
 
-      {/* TAB 1: SESSIONS LIST */}
+      {/* TAB 1: SESSIONS LIST (PAGINATED) */}
       {tab === 'sessions' && (
-        <div className="rounded-2xl bg-white border border-[#E5E8E5] overflow-hidden shadow-[0_1px_2px_rgba(37,43,40,0.03)]">
+        <div className="rounded-xl bg-white border border-[#E4E6E1] overflow-hidden">
           {sessions.length === 0 ? (
-            <div className="py-14 px-4 text-center text-sm text-[#626B66]">
+            <div className="py-14 px-4 text-center text-sm text-[#5E6762]">
               Không có phiên sử dụng nào trong khoảng thời gian đã chọn.
             </div>
           ) : (
             <>
-              {/* Desktop Table */}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#EEF0EE] bg-[#FAFBFA] text-[11px] font-semibold uppercase tracking-wider text-[#626B66]">
+                    <tr className="border-b border-[#ECECE6] bg-[#FAF9F6] text-xs font-semibold text-[#55605A]">
                       <th className="py-3.5 px-4">Mã phiên</th>
-                      <th className="py-3.5 px-4">Mica</th>
+                      <th className="py-3.5 px-4">Thẻ mica</th>
                       <th className="py-3.5 px-4">Bắt đầu</th>
                       <th className="py-3.5 px-4">Checkout / Hủy</th>
                       <th className="py-3.5 px-4">Hết hạn cuối</th>
@@ -254,20 +257,20 @@ export function HistoryView() {
                       <th className="py-3.5 px-4 text-right">Chi tiết</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F0F2F0] text-sm">
-                    {sessions.map((s) => (
+                  <tbody className="divide-y divide-[#F0EFEA] text-sm">
+                    {pagedSessions.map((s) => (
                       <tr
                         key={s.id}
                         onClick={() => setSelectedSessionId(s.id)}
-                        className="hover:bg-[#F7F9F7] transition-colors cursor-pointer"
+                        className="hover:bg-[#FAF9F6] transition-colors cursor-pointer"
                       >
-                        <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#252B28]">
+                        <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#1F2622]">
                           {s.session_code}
                           <span className="block font-sans font-normal text-[11px] text-[#626B66] mt-0.5">
                             {s.tx_count} giao dịch
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-[#252B28] tabular-nums">
+                        <td className="py-3.5 px-4 font-bold text-[#1F2622] tabular-nums">
                           Mica {s.mica_code}
                         </td>
                         <td className="py-3.5 px-4 text-xs text-[#3C4540] tabular-nums">
@@ -280,7 +283,7 @@ export function HistoryView() {
                               ? formatDateTimeHCM(s.cancelled_at)
                               : '—'}
                         </td>
-                        <td className="py-3.5 px-4 text-xs font-medium text-[#252B28] tabular-nums">
+                        <td className="py-3.5 px-4 text-xs font-medium text-[#1F2622] tabular-nums">
                           {formatDateTimeHCM(s.expires_at)}
                         </td>
                         <td className="py-3.5 px-4 text-right tabular-nums">
@@ -288,7 +291,7 @@ export function HistoryView() {
                             {formatVND(s.total_paid_vnd)}
                           </span>
                           {s.total_refunded_vnd > 0 && (
-                            <span className="block text-xs font-medium text-[#C93B3B]">
+                            <span className="block text-xs font-medium text-[#B83232]">
                               -{formatVND(s.total_refunded_vnd)}
                             </span>
                           )}
@@ -308,18 +311,17 @@ export function HistoryView() {
                 </table>
               </div>
 
-              {/* Mobile Card List (no horizontal overflow) */}
-              <div className="md:hidden divide-y divide-[#EEF0EE]">
-                {sessions.map((s) => (
+              <div className="md:hidden divide-y divide-[#EFEFEA]">
+                {pagedSessions.map((s) => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => setSelectedSessionId(s.id)}
-                    className="w-full p-4 text-left hover:bg-[#F7F9F7] transition-colors space-y-2.5 cursor-pointer"
+                    className="w-full p-4 text-left hover:bg-[#FAF9F6] transition-colors space-y-2.5 cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-base font-bold text-[#252B28] tabular-nums">
+                        <span className="text-base font-bold text-[#1F2622] tabular-nums">
                           Mica {s.mica_code}
                         </span>
                         <span className="font-mono text-xs text-[#626B66]">
@@ -332,13 +334,13 @@ export function HistoryView() {
                     <div className="grid grid-cols-2 gap-2 text-xs text-[#626B66]">
                       <div>
                         Bắt đầu:{' '}
-                        <span className="font-medium text-[#252B28] tabular-nums">
+                        <span className="font-medium text-[#1F2622] tabular-nums">
                           {formatDateTimeHCM(s.started_at)}
                         </span>
                       </div>
                       <div>
                         Hết hạn:{' '}
-                        <span className="font-medium text-[#252B28] tabular-nums">
+                        <span className="font-medium text-[#1F2622] tabular-nums">
                           {formatTimeHCM(s.expires_at)}
                         </span>
                       </div>
@@ -351,7 +353,7 @@ export function HistoryView() {
                           {formatVND(s.total_paid_vnd)}
                         </span>
                         {s.total_refunded_vnd > 0 && (
-                          <span className="text-[#C93B3B] font-semibold">
+                          <span className="text-[#B83232] font-semibold">
                             (Hoàn {formatVND(s.total_refunded_vnd)})
                           </span>
                         )}
@@ -361,27 +363,34 @@ export function HistoryView() {
                   </button>
                 ))}
               </div>
+
+              <Pagination
+                page={page}
+                pageSize={pageSize}
+                totalItems={sessions.length}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+              />
             </>
           )}
         </div>
       )}
 
-      {/* TAB 2: TRANSACTIONS LIST */}
+      {/* TAB 2: TRANSACTIONS LIST (PAGINATED) */}
       {tab === 'transactions' && (
-        <div className="rounded-2xl bg-white border border-[#E5E8E5] overflow-hidden shadow-[0_1px_2px_rgba(37,43,40,0.03)]">
+        <div className="rounded-xl bg-white border border-[#E4E6E1] overflow-hidden">
           {transactions.length === 0 ? (
-            <div className="py-14 px-4 text-center text-sm text-[#626B66]">
+            <div className="py-14 px-4 text-center text-sm text-[#5E6762]">
               Không có giao dịch thanh toán nào phù hợp với bộ lọc.
             </div>
           ) : (
             <>
-              {/* Desktop Table */}
               <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#EEF0EE] bg-[#FAFBFA] text-[11px] font-semibold uppercase tracking-wider text-[#626B66]">
+                    <tr className="border-b border-[#ECECE6] bg-[#FAF9F6] text-xs font-semibold text-[#55605A]">
                       <th className="py-3.5 px-4">Mã GD / Phiên</th>
-                      <th className="py-3.5 px-4">Mica</th>
+                      <th className="py-3.5 px-4">Thẻ mica</th>
                       <th className="py-3.5 px-4">Loại & Gói</th>
                       <th className="py-3.5 px-4">Phương thức</th>
                       <th className="py-3.5 px-4">Thanh toán lúc</th>
@@ -390,11 +399,11 @@ export function HistoryView() {
                       <th className="py-3.5 px-4 text-right">Phiếu QR</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F0F2F0] text-sm">
-                    {transactions.map((tx) => (
-                      <tr key={tx.id} className="hover:bg-[#FAFBFA] transition-colors">
+                  <tbody className="divide-y divide-[#F0EFEA] text-sm">
+                    {pagedTransactions.map((tx) => (
+                      <tr key={tx.id} className="hover:bg-[#FAF9F6] transition-colors">
                         <td className="py-3.5 px-4">
-                          <span className="font-mono text-xs font-semibold text-[#252B28]">
+                          <span className="font-mono text-xs font-semibold text-[#1F2622]">
                             {tx.tx_code}
                           </span>
                           <button
@@ -405,7 +414,7 @@ export function HistoryView() {
                             {tx.session_code}
                           </button>
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-[#252B28] tabular-nums">
+                        <td className="py-3.5 px-4 font-bold text-[#1F2622] tabular-nums">
                           Mica {tx.mica_code}
                         </td>
                         <td className="py-3.5 px-4">
@@ -420,7 +429,7 @@ export function HistoryView() {
                         <td className="py-3.5 px-4 text-xs text-[#3C4540] tabular-nums">
                           {formatDateTimeHCM(tx.paid_at)}
                         </td>
-                        <td className="py-3.5 px-4 text-xs font-medium text-[#252B28] tabular-nums">
+                        <td className="py-3.5 px-4 text-xs font-medium text-[#1F2622] tabular-nums">
                           {formatTimeHCM(tx.period_start)} – {formatTimeHCM(tx.period_end)}
                         </td>
                         <td className="py-3.5 px-4 text-right tabular-nums">
@@ -428,7 +437,7 @@ export function HistoryView() {
                             {formatVND(tx.amount_vnd)}
                           </span>
                           {tx.refunded_vnd > 0 && (
-                            <span className="block text-xs font-semibold text-[#C93B3B]">
+                            <span className="block text-xs font-semibold text-[#B83232]">
                               Hoàn -{formatVND(tx.refunded_vnd)}
                             </span>
                           )}
@@ -451,20 +460,19 @@ export function HistoryView() {
                 </table>
               </div>
 
-              {/* Mobile / Tablet Card List */}
-              <div className="lg:hidden divide-y divide-[#EEF0EE]">
-                {transactions.map((tx) => (
+              <div className="lg:hidden divide-y divide-[#EFEFEA]">
+                {pagedTransactions.map((tx) => (
                   <div key={tx.id} className="p-4 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bold text-[#252B28] tabular-nums">
+                          <span className="font-bold text-[#1F2622] tabular-nums">
                             Mica {tx.mica_code}
                           </span>
                           <StatusBadge kind={tx.type} />
                         </div>
-                        <p className="mt-1 font-mono text-xs text-[#626B66]">
-                          {tx.tx_code} ·{' '}
+                        <div className="mt-1 flex items-center gap-2 font-mono text-xs text-[#626B66]">
+                          <span>{tx.tx_code}</span>
                           <button
                             type="button"
                             onClick={() => setSelectedSessionId(tx.session_id)}
@@ -472,14 +480,14 @@ export function HistoryView() {
                           >
                             {tx.session_code}
                           </button>
-                        </p>
+                        </div>
                       </div>
                       <div className="text-right tabular-nums">
                         <span className="text-base font-bold text-[#315C48]">
                           {formatVND(tx.amount_vnd)}
                         </span>
                         {tx.refunded_vnd > 0 && (
-                          <span className="block text-xs font-semibold text-[#C93B3B]">
+                          <span className="block text-xs font-semibold text-[#B83232]">
                             Hoàn -{formatVND(tx.refunded_vnd)}
                           </span>
                         )}
@@ -488,14 +496,13 @@ export function HistoryView() {
 
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[#626B66]">
                       <StatusBadge kind={tx.payment_method} />
-                      <span className="font-medium text-[#252B28]">{tx.package_name}</span>
-                      <span>·</span>
+                      <span className="font-medium text-[#1F2622]">{tx.package_name}</span>
                       <span className="tabular-nums">
                         {formatTimeHCM(tx.period_start)} – {formatTimeHCM(tx.period_end)}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F1F3F1]">
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F0EFEA]">
                       <span className="text-xs text-[#626B66] tabular-nums">
                         {formatDateTimeHCM(tx.paid_at)}
                       </span>
@@ -506,13 +513,21 @@ export function HistoryView() {
                           leftIcon={<QrCode className="h-3.5 w-3.5" />}
                           onClick={() => setSelectedReceipt(tx.receipt!)}
                         >
-                          Xem phiếu / QR
+                          Xem phiếu QR
                         </Button>
                       )}
                     </div>
                   </div>
                 ))}
               </div>
+
+              <Pagination
+                page={page}
+                pageSize={pageSize}
+                totalItems={transactions.length}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+              />
             </>
           )}
         </div>

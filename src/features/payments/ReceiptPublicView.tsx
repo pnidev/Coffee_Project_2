@@ -31,7 +31,7 @@ export function ReceiptPublicView({ token }: { token: string }) {
         backgroundColor: '#FFFFFF',
       });
       const link = document.createElement('a');
-      link.download = `CoffeeTime-${receipt.snapshot.receipt_code}.png`;
+      link.download = `CaPheHocBai-${receipt.snapshot.receipt_code}.png`;
       link.href = dataUrl;
       link.click();
     } catch {
@@ -82,9 +82,11 @@ export function ReceiptPublicView({ token }: { token: string }) {
           {/* Brand Header */}
           <div className="bg-[#315C48] text-white px-6 py-5 text-center">
             <div className="mx-auto h-11 w-11 rounded-xl bg-white/15 flex items-center justify-center">
-              <Coffee className="h-5 w-5 text-white" />
+              <Coffee className="h-5 w-5 text-white" aria-hidden="true" />
             </div>
-            <h1 className="mt-2.5 text-lg font-bold tracking-tight">{snap.shop_name}</h1>
+            <h1 className="mt-2.5 font-display text-[22px] font-semibold tracking-[-0.01em]">
+              {snap.shop_name}
+            </h1>
             <p className="mt-0.5 text-xs text-white/80">{snap.shop_address}</p>
             <p className="text-xs text-white/80 tabular-nums">Hotline: {snap.shop_hotline}</p>
           </div>
@@ -92,7 +94,7 @@ export function ReceiptPublicView({ token }: { token: string }) {
           {/* Receipt Body */}
           <div className="p-6 space-y-5">
             <div className="text-center space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#315C48]">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#315C48]">
                 <FileCheck2 className="h-4 w-4" />
                 Phiếu xác nhận thanh toán điện tử
               </div>
@@ -170,8 +172,18 @@ export function ReceiptPublicView({ token }: { token: string }) {
               </div>
             </div>
 
+            {/* Prominent, warm thank-you block separated from legal disclaimer */}
+            <div className="rounded-xl bg-[#EFF5F0] border border-[#D4E3D8] px-4 py-3.5 text-center space-y-1">
+              <p className="font-display text-[16px] font-semibold text-[#1E3B2D]">
+                Cảm ơn quý khách đã ghé {snap.shop_name}!
+              </p>
+              <p className="text-xs text-[#3C5849] leading-relaxed">
+                Chúc quý khách có một buổi học tập và làm việc thật tập trung, hiệu quả.
+              </p>
+            </div>
+
             <p className="text-[11px] text-[#737B76] text-center leading-relaxed">
-              Đây là phiếu xác nhận thanh toán điện tử của CoffeeTime, không phải hóa đơn điện tử GTGT (VAT). Cảm ơn quý khách đã sử dụng dịch vụ!
+              Phiếu xác nhận thanh toán điện tử, không phải hóa đơn GTGT (VAT).
             </p>
           </div>
         </div>

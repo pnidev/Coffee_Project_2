@@ -322,6 +322,7 @@ export class MockCoffeeTimeEngine {
    */
   extendSession(rawInput: ExtendSessionInput, nowMs: number = serverClock.nowMs()): ExtendSessionResult {
     const input = extendSessionSchema.parse(rawInput);
+    this.runAutoMaintenanceTick(nowMs);
     const state = this.loadState();
 
     // Idempotency check
@@ -439,6 +440,7 @@ export class MockCoffeeTimeEngine {
    */
   checkoutSession(rawInput: CheckoutSessionInput, nowMs: number = serverClock.nowMs()): Session {
     const input = checkoutSessionSchema.parse(rawInput);
+    this.runAutoMaintenanceTick(nowMs);
     const state = this.loadState();
     const session = state.sessions.find((s) => s.id === input.session_id);
 
@@ -473,6 +475,7 @@ export class MockCoffeeTimeEngine {
    */
   cancelSession(rawInput: CancelSessionInput, nowMs: number = serverClock.nowMs()): CancelSessionResult {
     const input = cancelSessionSchema.parse(rawInput);
+    this.runAutoMaintenanceTick(nowMs);
     const state = this.loadState();
     const session = state.sessions.find((s) => s.id === input.session_id);
 

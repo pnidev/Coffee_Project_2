@@ -25,6 +25,7 @@ import { useLiveNow, useSessionDetail } from '@/features/micas/hooks';
 import { Drawer } from '@/components/ui/Drawer';
 import { Button } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { MicaTagIcon } from '@/components/ui/MicaTagIcon';
 
 interface SessionDetailDrawerProps {
   sessionId: string | null;
@@ -69,7 +70,7 @@ export function SessionDetailDrawer({
     <Drawer
       open={Boolean(sessionId)}
       onClose={onClose}
-      title={session ? `Chi tiết phiên · Mica ${session.mica_code}` : 'Chi tiết phiên'}
+      title={session ? `Chi tiết phiên — Mica ${session.mica_code}` : 'Chi tiết phiên'}
       subtitle={session ? `Mã phiên: ${session.session_code}` : undefined}
       footer={
         session && isActive && onQuickExtend && onQuickCheckout && onQuickCancel ? (
@@ -126,19 +127,26 @@ export function SessionDetailDrawer({
           {/* Status + Time Summary */}
           <div className="rounded-2xl bg-[#F7F7F4] border border-[#E5E8E5] p-4 space-y-4">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-2.5">
-                <span className="text-lg font-bold text-[#252B28] tabular-nums">
-                  Mica {session.mica_code}
-                </span>
-                <StatusBadge
-                  kind={
-                    isActive
-                      ? isWarning
-                        ? 'warning'
-                        : 'active'
-                      : session.status
-                  }
+              <div className="flex items-center gap-3">
+                <MicaTagIcon
+                  code={session.mica_code}
+                  state={isActive ? (isWarning ? 'warning' : 'active') : 'available'}
+                  size="sm"
                 />
+                <div className="space-y-1">
+                  <span className="block text-base font-bold text-[#1F2622] tabular-nums leading-none">
+                    Mica {session.mica_code}
+                  </span>
+                  <StatusBadge
+                    kind={
+                      isActive
+                        ? isWarning
+                          ? 'warning'
+                          : 'active'
+                        : session.status
+                    }
+                  />
+                </div>
               </div>
               <span className="text-xs font-medium text-[#4D5651] bg-white border border-[#E5E8E5] rounded-lg px-2.5 py-1">
                 {SERVICE_PACKAGES[session.current_package_code].name}
@@ -248,8 +256,8 @@ export function SessionDetailDrawer({
                         <StatusBadge kind={tx.type} />
                       </div>
                       <p className="text-xs text-[#626B66]">
-                        {tx.package_name} · Thanh toán lúc{' '}
-                        <span className="font-medium text-[#252B28] tabular-nums">
+                        {tx.package_name}, thanh toán lúc{' '}
+                        <span className="font-medium text-[#1F2622] tabular-nums">
                           {formatDateTimeHCM(tx.paid_at)}
                         </span>
                       </p>

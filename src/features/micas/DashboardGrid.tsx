@@ -16,7 +16,7 @@ import { CancelDialog } from '@/features/sessions/CancelDialog';
 import { SessionDetailDrawer } from '@/features/sessions/SessionDetailDrawer';
 import { ReceiptQRModal } from '@/features/payments/ReceiptQRModal';
 import { useToast } from '@/components/ui/ToastProvider';
-import { cn } from '@/lib/utils';
+import { SegmentedTabs } from '@/components/ui/SegmentedTabs';
 
 type FilterTab = 'all' | 'active' | 'warning' | 'available';
 
@@ -107,11 +107,13 @@ export function DashboardGrid() {
 
   return (
     <div className="space-y-6">
-      {/* Clean Page Header (uxui.pdf 4.1) */}
+      {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#252B28]">Tổng quan</h1>
-        <p className="mt-1 text-sm text-[#626B66]">
-          Theo dõi trạng thái và thời gian sử dụng của 20 mica.
+        <h1 className="font-display text-[28px] font-semibold tracking-[-0.02em] text-[#1E2521] leading-tight">
+          Quản lý thẻ mica
+        </h1>
+        <p className="mt-1 text-sm text-[#5A645E]">
+          Theo dõi trạng thái, thời gian sử dụng và thao tác phiên cho 20 thẻ mica.
         </p>
       </div>
 
@@ -125,49 +127,34 @@ export function DashboardGrid() {
 
       {/* Clean Filter & Search Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div
-          role="tablist"
-          aria-label="Lọc trạng thái mica"
-          className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-white border border-[#E6E9E6] p-1 self-start"
-        >
-          {(
-            [
-              { id: 'all', label: `Tất cả (${counts.total})` },
-              { id: 'active', label: `Đang sử dụng (${counts.active})` },
-              { id: 'warning', label: `Sắp hết giờ (${counts.warning})` },
-              { id: 'available', label: `Còn trống (${counts.available})` },
-            ] as const
-          ).map((tab) => {
-            const active = filter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                role="tab"
-                aria-selected={active}
-                type="button"
-                onClick={() => setFilter(tab.id)}
-                className={cn(
-                  'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
-                  active
-                    ? 'bg-[#315C48] text-white'
-                    : 'text-[#5A635E] hover:bg-[#F4F5F2] hover:text-[#252B28]'
-                )}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedTabs
+          layoutId="dashboard-filter-tab"
+          ariaLabel="Lọc trạng thái mica"
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { id: 'all', label: `Tất cả (${counts.total})` },
+            { id: 'active', label: `Đang sử dụng (${counts.active})` },
+            { id: 'warning', label: `Sắp hết giờ (${counts.warning})` },
+            { id: 'available', label: `Còn trống (${counts.available})` },
+          ]}
+        />
 
         <div className="relative w-full sm:w-56">
-          <Search className="h-4 w-4 text-[#7A847E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search
+            className="h-4 w-4 text-[#747E78] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
           <input
             type="text"
+            name="mica-search"
+            autoComplete="off"
+            spellCheck={false}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm mã mica..."
+            placeholder="Tìm mã mica…"
             aria-label="Tìm mã mica"
-            className="w-full h-9 rounded-xl bg-white border border-[#E6E9E6] pl-9 pr-3 text-sm text-[#252B28] placeholder:text-[#8E9691] focus:border-[#315C48] focus:outline-none"
+            className="w-full h-9 rounded-lg bg-white border border-[#E4E6E1] pl-9 pr-3 text-sm text-[#1E2521] placeholder:text-[#848E88] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none"
           />
         </div>
       </div>
@@ -178,7 +165,7 @@ export function DashboardGrid() {
           {Array.from({ length: 10 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-[172px] rounded-2xl bg-white border border-[#E6E9E6] animate-pulse"
+              className="h-[208px] rounded-2xl bg-white border border-[#E2E4DE] animate-pulse"
             />
           ))}
         </div>

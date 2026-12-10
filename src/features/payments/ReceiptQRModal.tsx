@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
-import { CheckCircle2, ExternalLink, QrCode } from 'lucide-react';
+import { ExternalLink, QrCode } from 'lucide-react';
 import { Receipt } from '@/types/database';
 import { formatVND } from '@/lib/money';
 import { formatDateTimeHCM } from '@/lib/time';
@@ -11,6 +11,8 @@ import { PAYMENT_METHOD_LABELS } from '@/lib/schemas';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { SuccessCheckAnimation } from '@/components/ui/SuccessCheckAnimation';
+import { MicaTagIcon } from '@/components/ui/MicaTagIcon';
 
 interface ReceiptQRModalProps {
   receipt: Receipt | null;
@@ -98,13 +100,18 @@ export function ReceiptQRModal({
     >
       <div className="space-y-5">
         {isJustPaid && (
-          <div className="flex items-center gap-2.5 rounded-xl bg-[#ECF6EF] border border-[#C8E4D1] px-4 py-3 text-sm text-[#246644]">
-            <CheckCircle2 className="h-5 w-5 shrink-0" />
-            <span className="font-medium">
-              {isExtension
-                ? `Đã gia hạn ${snap.package_name} cho Mica ${snap.mica_code}.`
-                : `Đã tạo phiên ${snap.package_name} cho Mica ${snap.mica_code}.`}
-            </span>
+          <div className="flex items-center gap-3.5 rounded-2xl bg-[#EEF5F0] border border-[#CBE0D1] px-4 py-3.5">
+            <SuccessCheckAnimation size="md" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-[#1F4A34]">
+                Thanh toán đã được ghi nhận
+              </p>
+              <p className="mt-0.5 text-xs text-[#3C5C4B]">
+                {isExtension
+                  ? `Đã gia hạn ${snap.package_name} cho Mica ${snap.mica_code}`
+                  : `Đã mở phiên ${snap.package_name} cho Mica ${snap.mica_code}`}
+              </p>
+            </div>
           </div>
         )}
 
@@ -131,9 +138,12 @@ export function ReceiptQRModal({
         {/* Receipt details */}
         <div className="rounded-xl bg-white border border-[#E5E8E5] p-4 space-y-2.5 text-sm">
           <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#EEF0EE]">
-            <span className="font-bold text-base text-[#252B28] tabular-nums">
-              Mica {snap.mica_code}
-            </span>
+            <div className="flex items-center gap-2.5">
+              <MicaTagIcon code={snap.mica_code} state="active" size="sm" />
+              <span className="font-bold text-base text-[#1F2622] tabular-nums">
+                Mica {snap.mica_code}
+              </span>
+            </div>
             <StatusBadge kind={snap.transaction_type} />
           </div>
 

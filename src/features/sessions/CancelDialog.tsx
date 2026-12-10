@@ -121,8 +121,8 @@ export function CancelDialog({ mica, onClose }: CancelDialogProps) {
       onClose={onClose}
       title={
         step === 'form'
-          ? `Hủy phiên · Mica ${mica.mica_code}`
-          : `Xác nhận hủy phiên · Mica ${mica.mica_code}`
+          ? `Hủy phiên — Mica ${mica.mica_code}`
+          : `Xác nhận hủy phiên — Mica ${mica.mica_code}`
       }
       subtitle={
         step === 'form'
@@ -172,8 +172,8 @@ export function CancelDialog({ mica, onClose }: CancelDialogProps) {
           <div className="rounded-xl bg-[#F7F7F4] border border-[#E5E8E5] p-4 grid grid-cols-2 gap-y-2.5 gap-x-4 text-xs">
             <div>
               <span className="text-[#626B66]">Thẻ mica & gói</span>
-              <p className="mt-0.5 text-sm font-semibold text-[#252B28]">
-                Mica {mica.mica_code} · {pkg.name}
+              <p className="mt-0.5 text-sm font-semibold text-[#1F2622]">
+                Mica {mica.mica_code} ({pkg.name})
               </p>
             </div>
             <div>
@@ -210,10 +210,10 @@ export function CancelDialog({ mica, onClose }: CancelDialogProps) {
                     type="button"
                     onClick={() => setReasonCode(code)}
                     className={cn(
-                      'w-full flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-all cursor-pointer',
+                      'w-full flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors cursor-pointer',
                       selected
-                        ? 'border-[#C93B3B] bg-[#FDF4F4] text-[#252B28] font-semibold'
-                        : 'border-[#E5E8E5] bg-white text-[#444D48] hover:border-[#C8CECA]'
+                        ? 'border-[#C93B3B] bg-[#FDF4F4] text-[#1E2521] font-semibold'
+                        : 'border-[#E4E6E1] bg-white text-[#444D48] hover:border-[#C8CECA]'
                     )}
                   >
                     <span
@@ -238,8 +238,8 @@ export function CancelDialog({ mica, onClose }: CancelDialogProps) {
                   value={customReason}
                   onChange={(e) => setCustomReason(e.target.value)}
                   rows={2}
-                  placeholder="Nhập lý do hủy chi tiết..."
-                  className="w-full rounded-xl border border-[#DCE1DD] bg-white px-3.5 py-2.5 text-sm text-[#252B28] placeholder:text-[#8A928E] focus:border-[#315C48] focus:outline-none"
+                  placeholder="Nhập lý do hủy chi tiết…"
+                  className="w-full rounded-xl border border-[#D7DBD4] bg-white px-3.5 py-2.5 text-sm text-[#1E2521] placeholder:text-[#848E88] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none"
                 />
               </div>
             )}
@@ -255,10 +255,10 @@ export function CancelDialog({ mica, onClose }: CancelDialogProps) {
                 type="button"
                 onClick={() => setHasRefund(false)}
                 className={cn(
-                  'rounded-xl border p-3 text-left transition-all cursor-pointer',
+                  'rounded-xl border p-3 text-left transition-colors cursor-pointer',
                   !hasRefund
                     ? 'border-[#315C48] bg-[#E9F0EA]/70 ring-1 ring-[#315C48]'
-                    : 'border-[#E5E8E5] bg-white hover:border-[#C2CEC5]'
+                    : 'border-[#E4E6E1] bg-white hover:border-[#C2CEC5]'
                 )}
               >
                 <p className="text-sm font-semibold text-[#252B28]">Không hoàn tiền</p>
@@ -276,10 +276,10 @@ export function CancelDialog({ mica, onClose }: CancelDialogProps) {
                   }
                 }}
                 className={cn(
-                  'rounded-xl border p-3 text-left transition-all cursor-pointer',
+                  'rounded-xl border p-3 text-left transition-colors cursor-pointer',
                   hasRefund
                     ? 'border-[#C93B3B] bg-[#FDF4F4] ring-1 ring-[#C93B3B]'
-                    : 'border-[#E5E8E5] bg-white hover:border-[#C2CEC5]'
+                    : 'border-[#E4E6E1] bg-white hover:border-[#C2CEC5]'
                 )}
               >
                 <p className="text-sm font-semibold text-[#252B28]">Có hoàn tiền</p>
@@ -320,8 +320,8 @@ export function CancelDialog({ mica, onClose }: CancelDialogProps) {
                           : ''
                       }
                       onChange={(e) => setRefundAmountRaw(e.target.value)}
-                      placeholder="Nhập số tiền..."
-                      className="w-full rounded-xl border border-[#DCE1DD] bg-white pl-3.5 pr-10 py-2.5 text-sm font-semibold tabular-nums text-[#252B28] focus:border-[#315C48] focus:outline-none"
+                      placeholder="Nhập số tiền…"
+                      className="w-full rounded-xl border border-[#D7DBD4] bg-white pl-3.5 pr-10 py-2.5 text-sm font-semibold tabular-nums text-[#1E2521] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none"
                     />
                     <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#626B66]">
                       đ
@@ -341,8 +341,8 @@ export function CancelDialog({ mica, onClose }: CancelDialogProps) {
                     type="text"
                     value={refundNote}
                     onChange={(e) => setRefundNote(e.target.value)}
-                    placeholder="VD: Đã hoàn tiền mặt trực tiếp tại quầy..."
-                    className="w-full rounded-xl border border-[#DCE1DD] bg-white px-3.5 py-2 text-sm text-[#252B28] placeholder:text-[#8A928E] focus:border-[#315C48] focus:outline-none"
+                    placeholder="VD: Đã hoàn tiền mặt trực tiếp tại quầy…"
+                    className="w-full rounded-xl border border-[#D7DBD4] bg-white px-3.5 py-2 text-sm text-[#1E2521] placeholder:text-[#848E88] focus-visible:border-[#315C48] focus-visible:ring-2 focus-visible:ring-[#315C48]/20 focus-visible:outline-none"
                   />
                 </div>
 

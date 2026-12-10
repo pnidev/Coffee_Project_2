@@ -106,10 +106,10 @@ export function formatDateHCM(iso: string | Date): string {
 }
 
 /**
- * Format HH:mm • dd/MM/yyyy in Asia/Ho_Chi_Minh timezone.
+ * Format dd/MM/yyyy, HH:mm in Asia/Ho_Chi_Minh timezone (clean, no middle dots).
  */
 export function formatDateTimeHCM(iso: string | Date): string {
-  return `${formatTimeHCM(iso)} · ${formatDateHCM(iso)}`;
+  return `${formatDateHCM(iso)}, ${formatTimeHCM(iso)}`;
 }
 
 /**
@@ -176,6 +176,16 @@ export function formatShortDateFromKey(dateKey: string): string {
 
 export function getHCMYearKey(iso: string | Date): string {
   return getHCMDateKey(iso).slice(0, 4);
+}
+
+/**
+ * Return weekday index 0..6 where 0 = Thứ 2 (Monday) .. 6 = Chủ nhật (Sunday) in Asia/Ho_Chi_Minh.
+ */
+export function getHCMWeekdayIndex(iso: string | Date): number {
+  const dk = getHCMDateKey(iso);
+  const [y, m, d] = dk.split('-').map(Number);
+  const utcDay = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0=Sun..6=Sat
+  return utcDay === 0 ? 6 : utcDay - 1;
 }
 
 /**

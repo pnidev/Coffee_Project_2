@@ -47,7 +47,7 @@ export function CheckoutDialog({ mica, onClose }: CheckoutDialogProps) {
     <Modal
       open={Boolean(mica)}
       onClose={onClose}
-      title={`Checkout · Mica ${mica.mica_code}`}
+      title={`Checkout — Mica ${mica.mica_code}`}
       subtitle="Xác nhận kết thúc phiên sử dụng cho khách."
       maxWidthClass="sm:max-w-md"
       preventBackdropClose={checkoutMutation.isPending}

@@ -71,7 +71,7 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
       showToast({
         kind: 'success',
         title: `Đã gia hạn cho Mica ${mica.mica_code}`,
-        description: `Hết hạn mới: ${formatTimeHCM(result.session.expires_at)} · ${formatVND(extPkg.price_vnd)}`,
+        description: `Hết hạn mới: ${formatTimeHCM(result.session.expires_at)} (${formatVND(extPkg.price_vnd)})`,
       });
       onClose();
       onSuccess(result.receipt);
@@ -86,7 +86,7 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
     <Modal
       open={Boolean(mica)}
       onClose={onClose}
-      title={`Gia hạn dịch vụ · Mica ${mica.mica_code}`}
+      title={`Gia hạn dịch vụ — Mica ${mica.mica_code}`}
       subtitle="Thời gian gia hạn được cộng nối tiếp vào thời điểm hết hạn hiện tại, giữ nguyên thời gian còn lại."
       preventBackdropClose={extendMutation.isPending}
       footer={
@@ -148,10 +148,10 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
                   type="button"
                   onClick={() => setPackageCode(code)}
                   className={cn(
-                    'rounded-xl border p-4 text-left transition-all cursor-pointer',
+                    'rounded-xl border p-4 text-left transition-colors cursor-pointer',
                     selected
                       ? 'border-[#315C48] bg-[#E9F0EA]/70 ring-1 ring-[#315C48]'
-                      : 'border-[#E5E8E5] bg-white hover:border-[#C2CEC5]'
+                      : 'border-[#E4E6E1] bg-white hover:border-[#C2CEC5]'
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -193,10 +193,10 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
                   type="button"
                   onClick={() => setPaymentMethod(value)}
                   className={cn(
-                    'flex items-center justify-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-semibold transition-all cursor-pointer',
+                    'flex items-center justify-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors cursor-pointer',
                     selected
                       ? 'border-[#315C48] bg-[#E9F0EA]/70 text-[#254737] ring-1 ring-[#315C48]'
-                      : 'border-[#E5E8E5] bg-white text-[#4A534E] hover:border-[#C2CEC5]'
+                      : 'border-[#E4E6E1] bg-white text-[#4A534E] hover:border-[#C2CEC5]'
                   )}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -208,8 +208,8 @@ export function ExtendDialog({ mica, onClose, onSuccess }: ExtendDialogProps) {
         </div>
 
         {/* Extension summary with old -> new expiry */}
-        <div className="rounded-xl bg-[#F7F7F4] border border-[#E5E8E5] p-4 space-y-2 text-sm">
-          <div className="text-xs font-semibold uppercase tracking-wide text-[#626B66]">
+        <div className="rounded-xl bg-[#F7F7F4] border border-[#E4E6E1] p-4 space-y-2 text-sm">
+          <div className="text-xs font-semibold text-[#5A645E]">
             Tổng kết gia hạn
           </div>
           <div className="flex justify-between">

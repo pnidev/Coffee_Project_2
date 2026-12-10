@@ -9,6 +9,7 @@ import {
 import { exportReportToExcel } from './excel/excelExportService';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { SuccessCheckAnimation } from '@/components/ui/SuccessCheckAnimation';
 import { useToast } from '@/components/ui/ToastProvider';
 import { cn } from '@/lib/utils';
 
@@ -66,12 +67,14 @@ export function ExportExcelModal({
   const [toDate, setToDate] = useState('2026-12-09');
 
   const [exporting, setExporting] = useState(false);
+  const [exportedFile, setExportedFile] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const { showToast } = useToast();
 
   useEffect(() => {
     if (!open) return;
     setErrorMsg(null);
+    setExportedFile(null);
     setType(initialPeriod.type);
     if (initialPeriod.type === 'daily') {
       setDate(initialPeriod.date);
@@ -112,12 +115,12 @@ export function ExportExcelModal({
     setExporting(true);
     try {
       const { fileName } = await exportReportToExcel(currentSpec);
+      setExportedFile(fileName);
       showToast({
         kind: 'success',
         title: 'Đã xuất file Excel thành công',
         description: fileName,
       });
-      onClose();
     } catch (err) {
       setErrorMsg(
         err instanceof Error
@@ -138,28 +141,57 @@ export function ExportExcelModal({
       maxWidthClass="sm:max-w-xl"
       preventBackdropClose={exporting}
       footer={
-        <>
-          <Button
-            variant="secondary"
-            onClick={onClose}
-            disabled={exporting}
-            className="w-full sm:w-auto"
-          >
-            Đóng
-          </Button>
-          <Button
-            variant="primary"
-            onClick={handleExport}
-            loading={exporting}
-            leftIcon={<FileSpreadsheet className="h-4 w-4" />}
-            className="w-full sm:w-auto"
-          >
-            {exporting ? 'Đang tạo file Excel...' : 'Xuất Excel'}
-          </Button>
-        </>
+        exportedFile ? (
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => setExportedFile(null)}
+              className="w-full sm:w-auto"
+            >
+              Xuất kỳ khác
+            </Button>
+            <Button variant="primary" onClick={onClose} className="w-full sm:w-auto">
+              Hoàn tất
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              variant="secondary"
+              onClick={onClose}
+              disabled={exporting}
+              className="w-full sm:w-auto"
+            >
+              Đóng
+            </Button>
+            <Button
+              variant="primary"
+              onClick={handleExport}
+              loading={exporting}
+              leftIcon={<FileSpreadsheet className="h-4 w-4" />}
+              className="w-full sm:w-auto"
+            >
+              {exporting ? 'Đang tạo file Excel...' : 'Xuất Excel'}
+            </Button>
+          </>
+        )
       }
     >
-      <div className="space-y-5">
+      {exportedFile ? (
+        <div className="py-8 px-4 flex flex-col items-center text-center">
+          <SuccessCheckAnimation size="lg" />
+          <h3 className="mt-4 text-lg font-bold text-[#1F2622]">
+            Tạo file Excel thành công
+          </h3>
+          <p className="mt-1.5 text-sm text-[#5E6762]">
+            Trình duyệt đã bắt đầu tải xuống báo cáo của bạn.
+          </p>
+          <div className="mt-4 rounded-xl bg-[#F4F3EE] border border-[#E2E4DE] px-4 py-2.5 font-mono text-xs sm:text-sm font-semibold text-[#315C48] break-all">
+            {exportedFile}
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-5">
         {/* 1. Select Template Type */}
         <div>
           <label className="block text-sm font-medium text-[#252B28] mb-2">
@@ -306,6 +338,7 @@ export function ExportExcelModal({
           </div>
         )}
       </div>
+      )}
     </Modal>
   );
 }
