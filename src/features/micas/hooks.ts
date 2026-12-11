@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { mockEngine } from '@/lib/mock/service';
+import { dataRepository } from '@/lib/data/repository';
 import {
   CancelSessionInput,
   CheckoutSessionInput,
@@ -20,17 +20,21 @@ export const QUERY_KEYS = {
 };
 
 /**
- * Live 1-second timestamp driven by serverClock (no drifting interval counters).
+ * Live 1-second timestamp driven by serverClock (synced to DB now() in Supabase mode).
  */
 export function useLiveNow(intervalMs = 1000): number {
   const [nowMs, setNowMs] = useState<number>(() => serverClock.nowMs());
 
   useEffect(() => {
+    void dataRepository.syncServerClock().then(() => {
+      setNowMs(serverClock.nowMs());
+    });
+
     const update = () => setNowMs(serverClock.nowMs());
     const id = window.setInterval(update, intervalMs);
     const onVisibility = () => {
       if (document.visibilityState === 'visible') {
-        update();
+        void dataRepository.syncServerClock().then(update);
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
@@ -46,15 +50,15 @@ export function useLiveNow(intervalMs = 1000): number {
 export function useDashboardMicas() {
   return useQuery({
     queryKey: QUERY_KEYS.dashboardMicas,
-    queryFn: async () => mockEngine.getDashboardMicas(),
-    refetchInterval: 15_000,
+    queryFn: () => dataRepository.getDashboardMicas(),
+    refetchInterval: dataRepository.isSupabase() ? 8_000 : 15_000,
   });
 }
 
 export function useSessionDetail(sessionId: string | null) {
   return useQuery({
     queryKey: QUERY_KEYS.sessionDetail(sessionId ?? ''),
-    queryFn: async () => (sessionId ? mockEngine.getSessionDetail(sessionId) : null),
+    queryFn: () => (sessionId ? dataRepository.getSessionDetail(sessionId) : null),
     enabled: Boolean(sessionId),
   });
 }
@@ -62,12 +66,13 @@ export function useSessionDetail(sessionId: string | null) {
 export function useStartSessionMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: StartSessionInput) => mockEngine.startSession(input),
+    mutationFn: (input: StartSessionInput) => dataRepository.startSession(input),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboardMicas });
       qc.invalidateQueries({ queryKey: ['sessions'] });
       qc.invalidateQueries({ queryKey: ['transactions'] });
       qc.invalidateQueries({ queryKey: ['revenue_report'] });
+      qc.invalidateQueries({ queryKey: ['report_dataset'] });
     },
   });
 }
@@ -75,13 +80,14 @@ export function useStartSessionMutation() {
 export function useExtendSessionMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: ExtendSessionInput) => mockEngine.extendSession(input),
+    mutationFn: (input: ExtendSessionInput) => dataRepository.extendSession(input),
     onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboardMicas });
       qc.invalidateQueries({ queryKey: QUERY_KEYS.sessionDetail(res.session.id) });
       qc.invalidateQueries({ queryKey: ['sessions'] });
       qc.invalidateQueries({ queryKey: ['transactions'] });
       qc.invalidateQueries({ queryKey: ['revenue_report'] });
+      qc.invalidateQueries({ queryKey: ['report_dataset'] });
     },
   });
 }
@@ -89,7 +95,7 @@ export function useExtendSessionMutation() {
 export function useCheckoutSessionMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: CheckoutSessionInput) => mockEngine.checkoutSession(input),
+    mutationFn: (input: CheckoutSessionInput) => dataRepository.checkoutSession(input),
     onSuccess: (session) => {
       qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboardMicas });
       qc.invalidateQueries({ queryKey: QUERY_KEYS.sessionDetail(session.id) });
@@ -101,13 +107,14 @@ export function useCheckoutSessionMutation() {
 export function useCancelSessionMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: CancelSessionInput) => mockEngine.cancelSession(input),
+    mutationFn: (input: CancelSessionInput) => dataRepository.cancelSession(input),
     onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboardMicas });
       qc.invalidateQueries({ queryKey: QUERY_KEYS.sessionDetail(res.session.id) });
       qc.invalidateQueries({ queryKey: ['sessions'] });
       qc.invalidateQueries({ queryKey: ['transactions'] });
       qc.invalidateQueries({ queryKey: ['revenue_report'] });
+      qc.invalidateQueries({ queryKey: ['report_dataset'] });
     },
   });
 }

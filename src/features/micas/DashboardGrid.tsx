@@ -5,7 +5,7 @@ import { Search } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { DashboardMica, Receipt } from '@/types/database';
 import { WARNING_THRESHOLD_MS } from '@/lib/time';
-import { mockEngine } from '@/lib/mock/service';
+import { dataRepository } from '@/lib/data/repository';
 import { QUERY_KEYS, useDashboardMicas, useLiveNow } from './hooks';
 import { MicaStats } from './MicaStats';
 import { MicaCard } from './MicaCard';
@@ -39,34 +39,46 @@ export function DashboardGrid() {
     isJustPaid: boolean;
   } | null>(null);
 
-  // Background check simulating server pg_cron auto-checkout & 15-min warning
+  // Background check simulating / triggering server pg_cron auto-checkout & 15-min warning
   useEffect(() => {
-    const tick = () => {
-      const { autoCheckedOutMicas, newlyWarnedMicas } =
-        mockEngine.runAutoMaintenanceTick();
+    let active = true;
+    const tick = async () => {
+      try {
+        const { autoCheckedOutMicas, newlyWarnedMicas } =
+          await dataRepository.runAutoMaintenanceTick();
+        if (!active) return;
 
-      if (autoCheckedOutMicas.length > 0) {
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboardMicas });
-        queryClient.invalidateQueries({ queryKey: ['sessions'] });
-        showToast({
-          kind: 'info',
-          title: `Tự động checkout: Mica ${autoCheckedOutMicas.join(', ')}`,
-          description: 'Phiên đã hết giờ và thẻ mica đã trở về trạng thái trống.',
-        });
-      }
+        if (autoCheckedOutMicas.length > 0) {
+          queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboardMicas });
+          queryClient.invalidateQueries({ queryKey: ['sessions'] });
+          showToast({
+            kind: 'info',
+            title: `Tự động checkout: Mica ${autoCheckedOutMicas.join(', ')}`,
+            description: 'Phiên đã hết giờ và thẻ mica đã trở về trạng thái trống.',
+          });
+        }
 
-      if (newlyWarnedMicas.length > 0) {
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboardMicas });
-        showToast({
-          kind: 'warning',
-          title: `Sắp hết giờ: Mica ${newlyWarnedMicas.join(', ')}`,
-          description: 'Còn dưới 15 phút, vui lòng thông báo cho khách.',
-        });
+        if (newlyWarnedMicas.length > 0) {
+          queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboardMicas });
+          showToast({
+            kind: 'warning',
+            title: `Sắp hết giờ: Mica ${newlyWarnedMicas.join(', ')}`,
+            description: 'Còn dưới 15 phút, vui lòng thông báo cho khách.',
+          });
+        }
+      } catch {
+        // Ignore transient network errors during background tick
       }
     };
 
-    const id = window.setInterval(tick, 5_000);
-    return () => window.clearInterval(id);
+    const intervalMs = dataRepository.isSupabase() ? 15_000 : 5_000;
+    const id = window.setInterval(() => {
+      void tick();
+    }, intervalMs);
+    return () => {
+      active = false;
+      window.clearInterval(id);
+    };
   }, [queryClient, showToast]);
 
   const counts = useMemo(() => {

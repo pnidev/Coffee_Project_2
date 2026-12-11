@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, QrCode, Search } from 'lucide-react';
 import { Receipt } from '@/types/database';
-import { mockEngine } from '@/lib/mock/service';
+import { dataRepository } from '@/lib/data/repository';
 import { QUERY_KEYS } from '@/features/micas/hooks';
 import { formatVND } from '@/lib/money';
 import {
@@ -69,8 +69,8 @@ export function HistoryView() {
       rangePreset,
       search,
     }),
-    queryFn: async () =>
-      mockEngine.listSessions({
+    queryFn: () =>
+      dataRepository.listSessions({
         status: sessionStatus,
         fromIso: bounds.fromIso,
         toIso: bounds.toIso,
@@ -84,8 +84,8 @@ export function HistoryView() {
       rangePreset,
       search,
     }),
-    queryFn: async () =>
-      mockEngine.listTransactions({
+    queryFn: () =>
+      dataRepository.listTransactions({
         paymentMethod,
         fromIso: bounds.fromIso,
         toIso: bounds.toIso,

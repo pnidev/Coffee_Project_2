@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import { Coffee, Download, FileCheck2, ShieldAlert } from 'lucide-react';
 import { Receipt } from '@/types/database';
-import { mockEngine } from '@/lib/mock/service';
+import { dataRepository } from '@/lib/data/repository';
 import { formatVND } from '@/lib/money';
 import { formatDateTimeHCM } from '@/lib/time';
 import { PAYMENT_METHOD_LABELS } from '@/lib/schemas';
@@ -17,8 +17,18 @@ export function ReceiptPublicView({ token }: { token: string }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const found = mockEngine.getReceiptByToken(token);
-    setReceipt(found);
+    let active = true;
+    void dataRepository
+      .getReceiptByToken(token)
+      .then((found) => {
+        if (active) setReceipt(found);
+      })
+      .catch(() => {
+        if (active) setReceipt(null);
+      });
+    return () => {
+      active = false;
+    };
   }, [token]);
 
   const handleDownloadPng = async () => {

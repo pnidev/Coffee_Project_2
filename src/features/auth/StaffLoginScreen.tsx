@@ -4,9 +4,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, useAnimationControls } from 'motion/react';
 import { Eye, EyeOff } from 'lucide-react';
 import {
+  buildStaffSession,
   loginWithStaffPasscode,
   PASSCODE_LENGTH,
+  STAFF_AUTH_STORAGE_KEY,
 } from '@/lib/auth/staffAuth';
+import { isSupabaseMode } from '@/lib/supabase/config';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 
@@ -58,7 +61,7 @@ export function StaffLoginScreen({
     inputRef.current?.focus();
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
@@ -70,6 +73,49 @@ export function StaffLoginScreen({
     }
 
     setSubmitting(true);
+
+    if (isSupabaseMode()) {
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passcode: code }),
+        });
+        const body = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          expiresAtMs?: number;
+          error?: string;
+        };
+        if (!res.ok || !body.ok) {
+          setSubmitting(false);
+          setErrorMsg(
+            body.error ?? 'Mã truy cập không đúng. Vui lòng kiểm tra và thử lại.'
+          );
+          triggerShake();
+          inputRef.current?.focus();
+          return;
+        }
+        try {
+          const localSession = buildStaffSession(Date.now(), code);
+          if (body.expiresAtMs) localSession.expiresAtMs = body.expiresAtMs;
+          window.localStorage.setItem(
+            STAFF_AUTH_STORAGE_KEY,
+            JSON.stringify(localSession)
+          );
+        } catch {
+          // Ignore storage quota errors
+        }
+        onAuthenticated();
+        return;
+      } catch {
+        setSubmitting(false);
+        setErrorMsg('Không thể kết nối máy chủ đăng nhập. Vui lòng thử lại.');
+        triggerShake();
+        return;
+      }
+    }
+
     const result = loginWithStaffPasscode(code);
     if (!result.ok) {
       setSubmitting(false);

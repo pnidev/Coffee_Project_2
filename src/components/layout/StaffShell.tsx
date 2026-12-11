@@ -19,6 +19,7 @@ import { mockEngine } from '@/lib/mock/service';
 import { useToast } from '@/components/ui/ToastProvider';
 import { lockBodyScroll } from '@/components/ui/scrollLock';
 import { clearStaffSession } from '@/lib/auth/staffAuth';
+import { isSupabaseMode } from '@/lib/supabase/config';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Quản lý mica', icon: LayoutGrid },
@@ -71,8 +72,18 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
     setMobileMenuOpen(false);
   };
 
-  const handleLockCounter = () => {
+  const handleLockCounter = async () => {
     setMobileMenuOpen(false);
+    if (isSupabaseMode()) {
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          credentials: 'same-origin',
+        });
+      } catch {
+        // Proceed with client lock even if offline
+      }
+    }
     clearStaffSession();
   };
 
@@ -206,17 +217,19 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
 
       {/* Bottom Utility Actions */}
       <div className="px-3.5 py-4 border-t border-white/10 space-y-1">
-        <button
-          type="button"
-          onClick={handleResetDemo}
-          className="group w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-white/80 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer"
-        >
-          <RotateCcw
-            className="h-3.5 w-3.5 shrink-0 text-[#E5B863] group-hover:text-[#F4D28A] transition-colors"
-            aria-hidden="true"
-          />
-          <span>Đặt lại dữ liệu mẫu</span>
-        </button>
+        {!isSupabaseMode() && (
+          <button
+            type="button"
+            onClick={handleResetDemo}
+            className="group w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-white/80 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer"
+          >
+            <RotateCcw
+              className="h-3.5 w-3.5 shrink-0 text-[#E5B863] group-hover:text-[#F4D28A] transition-colors"
+              aria-hidden="true"
+            />
+            <span>Đặt lại dữ liệu mẫu</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={handleLockCounter}
